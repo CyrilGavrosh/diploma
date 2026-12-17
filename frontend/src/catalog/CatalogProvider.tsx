@@ -23,7 +23,15 @@ function useCatalogState() {
     [extra, expand] = useState(false),
     [saved, only] = useState(false),
     [menu, nav] = useState(false);
-  const account = useAccount();
+  function ask(mode: "login" | "register", pending?: number) {
+    const state = page <= -2 ? history.state : { pending, from: page };
+    account.report("");
+    nav(false);
+    history.pushState(state, "", "/" + mode);
+    setPage(mode === "login" ? -2 : -3);
+    window.scrollTo(0, 0);
+  }
+  const account = useAccount(ask);
   const { favs, user } = account;
   const [guestContrast, setGuest] = useState(
     localStorage.chanceContrast === "true",
@@ -38,18 +46,26 @@ function useCatalogState() {
   };
   const cabinet = () => {
     nav(false);
-    history.pushState({}, "", "/account");
+    if (page <= -2) history.replaceState({}, "", "/account");
+    else history.pushState({}, "", "/account");
     setPage(-1);
     window.scrollTo(0, 0);
   };
   const [selected, setDialog] = useState(0);
   const route = () =>
-    location.pathname === "/account"
-      ? -1
-      : Number(location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0);
+    location.pathname === "/login"
+      ? -2
+      : location.pathname === "/register"
+        ? -3
+        : location.pathname === "/account"
+          ? -1
+          : Number(
+              location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0,
+            );
   const [page, setPage] = useState(route);
   useEffect(() => {
     const back = () => {
+      account.report("");
       setPage(route());
       setDialog(0);
       nav(false);
@@ -62,7 +78,8 @@ function useCatalogState() {
       setDialog(id);
       return;
     }
-    history.pushState({}, "", "/institutions/" + id);
+    if (page <= -2) history.replaceState({}, "", "/institutions/" + id);
+    else history.pushState({}, "", "/institutions/" + id);
     setPage(id);
     window.scrollTo(0, 0);
   };

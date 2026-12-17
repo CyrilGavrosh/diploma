@@ -1,5 +1,5 @@
 import Account from "./account/Account";
-import AuthDialog from "./account/AuthDialog";
+import AuthPage from "./account/AuthPage";
 import InstitutionPage from "./institution/InstitutionPage";
 import { useCatalog } from "./catalog/CatalogProvider";
 import Guide from "./components/Guide";
@@ -15,12 +15,14 @@ export default function App() {
       <Header />
       <Content />
       <DetailsDialog />
-      <AuthDialog />
+      <AccountError />
     </CatalogProvider>
   );
 }
 function Content() {
   const { page } = useCatalog();
+  if (page === -2 || page === -3)
+    return <AuthPage key={page} signup={page === -3} />;
   if (page === -1) return <Account />;
   return page ? (
     <InstitutionPage key={page} id={page} />
@@ -35,4 +37,14 @@ function Content() {
       <Comparison />
     </>
   );
+}
+
+function AccountError() {
+  const { problem, page, report } = useCatalog();
+  return page >= -1 && problem ? (
+    <div className="accountAlert" role="alert">
+      {problem}
+      <button onClick={() => report("")}>Закрыть</button>
+    </div>
+  ) : null;
 }

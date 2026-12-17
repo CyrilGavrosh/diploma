@@ -1,0 +1,163 @@
+.authPage {
+  padding-bottom: 50px;
+}
+.backAuth {
+  padding: 0 0 18px;
+  color: var(--accent);
+}
+.authGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  max-width: 1070px;
+  margin: auto;
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 60px #2927740a;
+}
+.authGrid aside {
+  padding: 50px 9% 245px;
+  background:
+    url("../assets/campus.svg") center bottom / 100% auto no-repeat,
+    linear-gradient(145deg, #eeedff, #d6d5ff);
+}
+.authGrid aside h2 {
+  margin-top: 24px;
+  line-height: 1.12;
+  font-size: clamp(34px, 3.4vw, 47px);
+}
+.authGrid section {
+  padding: 38px 9%;
+  align-self: center;
+  min-width: 0;
+}
+.authGrid h1 {
+  font-size: clamp(30px, 3vw, 40px);
+  letter-spacing: -0.04em;
+}
+.authGrid p {
+  color: #51536c;
+  margin: 12px 0 18px;
+}
+.authSwitch {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 15px;
+}
+.authSwitch a {
+  font-weight: 750;
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.secretBox {
+  position: relative;
+  margin-top: 6px;
+}
+.fields .secretBox input:not([type="checkbox"]) {
+  padding-right: 52px;
+}
+.secretBox button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 10px;
+}
+.passwordRules {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.passwordRules li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.passwordRules svg {
+  width: 17px;
+  height: 17px;
+}
+.fields [data-valid="true"] {
+  color: #056347;
+}
+.fields [data-valid="false"] {
+  color: #a52540;
+}
+.fields .secretBox[data-valid="true"] input:not([type="checkbox"]) {
+  border: 2px solid #14815d;
+  background: #f4fff9;
+}
+.fields .secretBox[data-valid="false"] input:not([type="checkbox"]) {
+  border: 2px solid #bb2849;
+  background: #fff7f9;
+}
+.fields .match {
+  font-size: 14px;
+  font-weight: 700;
+}
+.match:empty {
+  display: none;
+}
+.fields .primary:disabled {
+  background: #e2e3ed;
+  color: #52536b;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.srText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 850px) {
+  .authGrid {
+    grid-template-columns: 1fr;
+    max-width: 570px;
+  }
+  .authGrid aside {
+    background-size:
+      auto 100%,
+      cover;
+    background-position: right bottom;
+    padding: 24px;
+  }
+  .authGrid aside h2 {
+    margin: 0;
+    font-size: 25px;
+    max-width: 60%;
+  }
+  .authGrid aside i,
+  .authGrid aside p {
+    display: none;
+  }
+  .authGrid section {
+    padding: 24px;
+  }
+}
+@media (max-width: 490px) {
+  .passwordRules {
+    grid-template-columns: 1fr;
+  }
+  .authGrid section {
+    padding: 20px;
+  }
+  .authGrid aside {
+    background-size:
+      45% auto,
+      cover;
+  }
+  .authGrid aside h2 {
+    font-size: 21px;
+  }
+  .fields .primary {
+    padding: 14px 8px;
+  }
+}

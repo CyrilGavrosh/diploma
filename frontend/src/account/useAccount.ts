@@ -25,12 +25,12 @@ export type Applicant = {
   }[];
 };
 type Session = { csrf: string; user: Applicant | null };
-export function useAccount() {
+export function useAccount(
+  ask: (mode: "login" | "register", pending?: number) => void,
+) {
   const [session, set] = useState<Session>(),
     [busy, wait] = useState(false),
     [problem, report] = useState("");
-  const [prompt, ask] = useState<"login" | "register" | null>(null);
-  const [pending, remember] = useState<number>();
   const token = useRef(""),
     lock = useRef(false);
   async function send(
@@ -80,8 +80,7 @@ export function useAccount() {
   const favs = user?.favorites ?? [];
   function favorite(id: number) {
     if (!user) {
-      remember(id);
-      ask("login");
+      ask("login", id);
       return;
     }
     void send("favorite", {
@@ -94,10 +93,7 @@ export function useAccount() {
     send,
     favs,
     favorite,
-    prompt,
     ask,
-    pending,
-    remember,
     busy,
     problem,
     report,

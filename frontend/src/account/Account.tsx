@@ -1,3 +1,4 @@
+import { NewPassword, PasswordInput } from "./PasswordFields";
 import { useState, useEffect } from "react";
 import {
   Heart,
@@ -60,6 +61,7 @@ export default function Account() {
   return <Dashboard key={user.id} user={user} />;
 }
 function Dashboard({ user }: { user: Applicant }) {
+  const [version, renew] = useState(0);
   const {
     data,
     go,
@@ -355,40 +357,18 @@ function Dashboard({ user }: { user: Applicant }) {
                 note("");
                 if (await send("password", new FormData(form))) {
                   form.reset();
+                  renew((v) => v + 1);
                   note("Пароль изменён.");
                 }
               }}
             >
-              <label>
-                Текущий пароль
-                <input
-                  name="old_password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-              <label>
-                Новый пароль
-                <input
-                  name="new_password1"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                />
-              </label>
-              <label>
-                Повторите новый пароль
-                <input
-                  name="new_password2"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                />
-              </label>
-              <button className="primary" disabled={busy}>
-                Изменить пароль
-              </button>
+              <PasswordInput
+                key={"old" + version}
+                current
+                name="old_password"
+                label="Текущий пароль"
+              />
+              <NewPassword key={version} change disabled={busy} />
             </form>
           )}
           <p role="status">{message}</p>
