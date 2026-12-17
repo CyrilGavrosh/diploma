@@ -345,3 +345,22 @@ def check_campus(sender, instance, action, model, pk_set, **kwargs):
         institution_id=instance.institution_id
     ).exists():
         raise ValidationError("Программа и корпус должны принадлежать одному учреждению.")
+
+
+class EmailIdentity(m.Model):
+    user = m.OneToOneField(USER, on_delete=m.CASCADE)
+    verified = m.EmailField(max_length=254, unique=True, null=True)
+    verified_at = m.DateTimeField(null=True)
+    awaiting_activation = m.BooleanField(default=False)
+
+
+class EmailLink(m.Model):
+    user = m.ForeignKey(USER, on_delete=m.CASCADE)
+    purpose = m.CharField(max_length=12, choices=[("verify", "Подтверждение"), ("reset", "Восстановление")])
+    target = m.EmailField(max_length=254)
+    digest = m.CharField(max_length=64, unique=True)
+    expires = m.DateTimeField(db_index=True)
+    binding = m.CharField(max_length=64)
+
+    class Meta:
+        constraints = [unique("one_email_link", "user", "purpose")]

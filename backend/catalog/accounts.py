@@ -12,7 +12,8 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from .models import Comment, Favorite, Feature, Inquiry, Institution, Message, Preferences
+from . import mailflows as flow
+from .models import EmailIdentity, Comment, Favorite, Feature, Inquiry, Institution, Message, Preferences
 
 
 class Registration(UserCreationForm):
@@ -42,7 +43,7 @@ def csrf_error(request, reason=""):
 
 
 def snapshot(request):
-    result = {"csrf": get_token(request), "user": None}
+    result = {"localMail": flow.local_mail(), "csrf": get_token(request), "user": None}
     user = request.user
     if not user.is_authenticated:
         return JsonResponse(result)
@@ -51,6 +52,7 @@ def snapshot(request):
     inquiries = Inquiry.objects.filter(author=user).select_related("institution").prefetch_related(
         "message_set").order_by("-created_at")
     result["user"] = {
+        "verified": bool(user.email and EmailIdentity.objects.filter(user=user, verified=user.email.lower()).exists()),
         "id": user.pk, "username": user.username, "first_name": user.first_name,
         "last_name": user.last_name, "email": user.email,
         "favorites": list(Favorite.objects.filter(user=user, institution__published=True)
@@ -82,6 +84,32 @@ def account(request):
     data = request.POST
     action = data.get("action")
     user = request.user
+    if action in ("forgot", "resend", "verify", "reset", "verify_profile"):
+        if flow.limited("ip", request.META.get("REMOTE_ADDR", ""), 30, 600):
+            return error("Слишком много запросов. Повторите позже.", 429)
+        if action in ("forgot", "resend"):
+            try:
+                email = forms.EmailField(max_length=254).clean(data.get("email", "")).lower()
+            except forms.ValidationError:
+                return error("Проверьте адрес электронной почты.")
+            flow.request_mail(email, "reset" if action == "forgot" else "verify")
+        elif action == "verify_profile":
+            if not user.is_authenticated or not user.email:
+                return error("Укажите почту в профиле.")
+            email = user.email.lower()
+            if not flow.limited("verify", email, 3, 900):
+                EmailIdentity.objects.get_or_create(user=user)
+                flow.issue(user, "verify", email)
+        else:
+            try:
+                failure = flow.consume(data, action)
+            except IntegrityError:
+                failure = flow.INVALID
+            if failure:
+                return error(failure)
+            if action == "reset" and user.is_authenticated:
+                logout(request)
+        return snapshot(request)
     if action in ("login", "register"):
         if user.is_authenticated:
             return error("Вы уже вошли. Обновите страницу.", 409)
@@ -95,10 +123,19 @@ def account(request):
                 return invalid(form)
             try:
                 with transaction.atomic():
-                    user = form.save()
+                    email = form.cleaned_data["email"].lower()
+                    if User.objects.filter(email__iexact=email).exists():
+                        return snapshot(request)
+                    user = form.save(commit=False)
+                    user.email = email
+                    user.is_active = False
+                    user.save()
+                    EmailIdentity.objects.create(user=user, awaiting_activation=True)
+                    flow.issue(user, "verify", email)
                     user.groups.add(Group.objects.get_or_create(name="Абитуриент")[0])
             except IntegrityError:
                 return error("Выберите другой логин.")
+            return snapshot(request)
         else:
             form = AuthenticationForm(request, data=data)
             if not form.is_valid():
@@ -117,6 +154,7 @@ def account(request):
         form.save()
         update_session_auth_hash(request, user)
     elif action == "profile":
+        original = user.email
         form = Profile(data, instance=user)
         if not form.is_valid():
             return invalid(form)
@@ -124,7 +162,17 @@ def account(request):
         if needs and not data.get("consent") == "yes":
             return error("Подтвердите согласие или снимите выбранные условия.")
         with transaction.atomic():
-            form.save()
+            target = form.cleaned_data["email"].lower()
+            user.email = original
+            if target != original.lower():
+                if not user.check_password(data.get("current_password", "")):
+                    return error("Для изменения почты укажите текущий пароль.")
+                if flow.limited("change", str(user.pk), 3, 900):
+                    return error("Повторите попытку через 15 минут.", 429)
+                if not User.objects.filter(email__iexact=target).exists():
+                    EmailIdentity.objects.get_or_create(user=user)
+                    flow.issue(user, "verify", target)
+            user.save(update_fields=["first_name", "last_name"])
             prefs = Preferences.objects.get_or_create(user=user)[0]
             prefs.needs.set(needs)
             prefs.consent_at = timezone.now() if needs else None

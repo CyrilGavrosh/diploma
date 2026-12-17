@@ -166,3 +166,30 @@ MEDIA_ROOT = BASE_DIR.parent / ".local" / "uploads"
 
 if DEBUG:
     CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+# Never derive links from an incoming Host header.
+from urllib.parse import urlsplit
+from django.core.exceptions import ImproperlyConfigured
+
+PUBLIC_ORIGIN = os.getenv("CHANCE_ORIGIN", "http://localhost:5173").rstrip("/")
+origin = urlsplit(PUBLIC_ORIGIN)
+if not origin.hostname or origin.path or origin.query or origin.fragment or origin.username or (
+    origin.scheme != "https" and not (DEBUG and origin.scheme == "http" and origin.hostname in ("localhost", "127.0.0.1"))
+):
+    raise ImproperlyConfigured("Set CHANCE_ORIGIN to the HTTPS origin of the frontend")
+EMAIL_HOST = os.getenv("CHANCE_SMTP_HOST", "")
+EMAIL_HOST_USER = os.getenv("CHANCE_SMTP_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("CHANCE_SMTP_PASSWORD", "")
+EMAIL_PORT = int(os.getenv("CHANCE_SMTP_PORT", "587"))
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv("CHANCE_FROM", EMAIL_HOST_USER or "Шанс <no-reply@localhost>")
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+elif DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = BASE_DIR.parent / ".local" / "mail"
+    EMAIL_FILE_PATH.mkdir(parents=True, mode=0o700, exist_ok=True)
+else:
+    raise ImproperlyConfigured("Set CHANCE_SMTP_HOST before deployment")
