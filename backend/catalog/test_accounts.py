@@ -82,3 +82,28 @@ class AccountTests(TestCase):
         self.assertEqual(set(review), {"text", "created_at"})
         self.post("edit", id=Comment.objects.get().id, text="Правка")
         self.assertEqual(Client().get(url).json()["reviews"], [])
+
+    def test_password_rules_and_storage(self):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+        from django.contrib.auth.hashers import make_password
+        good = "Длинная фраза 7"
+        validate_password(good)
+        self.assertNotEqual(make_password(good), make_password(good))
+        for bad in ["Aa1", "только строчные 555", "ТОЛЬКО ЗАГЛАВНЫЕ 555", "Длинная фраза без цифр"]:
+            with self.assertRaises(ValidationError):
+                validate_password(bad)
+        self.assertEqual(self.post(**{**self.registration, "password1": bad, "password2": bad}).status_code, 400)
+        self.post(**self.registration)
+        self.assertTrue(User.objects.get().password.startswith("argon2$argon2id$"))
+        self.assertEqual(self.post("password", old_password=self.creds["password"],
+                                   new_password1=bad, new_password2=bad).status_code, 400)
+
+    def test_existing_hash_upgrade(self):
+        from django.contrib.auth.hashers import make_password
+        legacy = "old-pass"
+        u = User.objects.create(username="legacy", password=make_password(legacy, hasher="pbkdf2_sha256"))
+        self.assertEqual(self.post("login", username=u.username, password=legacy).status_code, 200)
+        u.refresh_from_db()
+        self.assertTrue(u.password.startswith("argon2$argon2id$"))
+        self.assertTrue(u.check_password(legacy))

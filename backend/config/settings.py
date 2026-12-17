@@ -97,12 +97,19 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
+from django.conf.global_settings import PASSWORD_HASHERS as DEFAULT_HASHERS
+
+ARGON2 = "django.contrib.auth.hashers.Argon2PasswordHasher"
+PASSWORD_HASHERS = [ARGON2, *(h for h in DEFAULT_HASHERS if h != ARGON2)]
+
 AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "catalog.passwords.CharacterTypesValidator"},
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 15},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
