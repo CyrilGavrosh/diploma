@@ -1,0 +1,175 @@
+from django import forms
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
+from django.contrib.auth.models import Group, User
+from django.core.cache import cache
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
+from django.middleware.csrf import get_token
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods
+
+from .models import Comment, Favorite, Feature, Inquiry, Institution, Message, Preferences
+
+
+class Registration(UserCreationForm):
+    email = forms.EmailField(max_length=254)
+    first_name = forms.CharField(max_length=100)
+
+    class Meta(UserCreationForm.Meta):
+        fields = ("username", "email", "first_name")
+
+
+class Profile(forms.ModelForm):
+    first_name = forms.CharField(max_length=100)
+    email = forms.EmailField(max_length=254)
+    needs = forms.ModelMultipleChoiceField(Feature.objects.all(), required=False)
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "email")
+
+
+def error(message, status=400):
+    return JsonResponse({"error": message}, status=status)
+
+
+def csrf_error(request, reason=""):
+    return error("Сессия изменилась. Обновите страницу и повторите действие.", 403)
+
+
+def snapshot(request):
+    result = {"csrf": get_token(request), "user": None}
+    user = request.user
+    if not user.is_authenticated:
+        return JsonResponse(result)
+    prefs = Preferences.objects.get_or_create(user=user)[0]
+    comments = Comment.objects.filter(author=user).exclude(status="deleted").order_by("-created_at")
+    inquiries = Inquiry.objects.filter(author=user).select_related("institution").prefetch_related(
+        "message_set").order_by("-created_at")
+    result["user"] = {
+        "id": user.pk, "username": user.username, "first_name": user.first_name,
+        "last_name": user.last_name, "email": user.email,
+        "favorites": list(Favorite.objects.filter(user=user, institution__published=True)
+                          .values_list("institution_id", flat=True)),
+        "needs": list(prefs.needs.values_list("name", flat=True)) if prefs.consent_at else [],
+        "contrast": prefs.high_contrast,
+        "comments": list(comments.values("id", "institution__name", "text", "status", "created_at")),
+        "inquiries": [{
+            "id": item.pk, "name": item.institution.name, "subject": item.subject,
+            "status": item.status, "created_at": item.created_at,
+            "messages": [{"mine": msg.author_id == user.pk, "text": msg.text, "date": msg.created_at}
+                         for msg in sorted(item.message_set.all(), key=lambda msg: msg.pk)]
+        } for item in inquiries],
+    }
+    return JsonResponse(result)
+
+
+def invalid(form):
+    return error(" ".join(str(msg) for field in form.errors.values() for msg in field))
+
+
+@never_cache
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+def account(request):
+    if request.method == "GET":
+        return snapshot(request)
+    data = request.POST
+    action = data.get("action")
+    user = request.user
+    if action in ("login", "register"):
+        if user.is_authenticated:
+            return error("Вы уже вошли. Обновите страницу.", 409)
+        key = f"auth:{request.META.get('REMOTE_ADDR')}:{action}"
+        cache.add(key, 0, timeout=300)
+        if cache.incr(key) > 15:
+            return error("Слишком много попыток. Попробуйте через пять минут.", 429)
+        if action == "register":
+            form = Registration(data)
+            if not form.is_valid():
+                return invalid(form)
+            try:
+                with transaction.atomic():
+                    user = form.save()
+                    user.groups.add(Group.objects.get_or_create(name="Абитуриент")[0])
+            except IntegrityError:
+                return error("Выберите другой логин.")
+        else:
+            form = AuthenticationForm(request, data=data)
+            if not form.is_valid():
+                return error("Проверьте логин и пароль.")
+            user = form.get_user()
+            cache.delete(key)
+        login(request, user)
+    elif not user.is_authenticated:
+        return error("Войдите в аккаунт.", 401)
+    elif action == "logout":
+        logout(request)
+    elif action == "password":
+        form = PasswordChangeForm(user, data)
+        if not form.is_valid():
+            return invalid(form)
+        form.save()
+        update_session_auth_hash(request, user)
+    elif action == "profile":
+        form = Profile(data, instance=user)
+        if not form.is_valid():
+            return invalid(form)
+        needs = form.cleaned_data["needs"]
+        if needs and not data.get("consent") == "yes":
+            return error("Подтвердите согласие или снимите выбранные условия.")
+        with transaction.atomic():
+            form.save()
+            prefs = Preferences.objects.get_or_create(user=user)[0]
+            prefs.needs.set(needs)
+            prefs.consent_at = timezone.now() if needs else None
+            prefs.save()
+    elif action == "contrast":
+        Preferences.objects.update_or_create(user=user, defaults={"high_contrast": data.get("value") == "yes"})
+    elif action in ("favorite", "inquiry", "comment"):
+        pk = data.get("institution", "")
+        school = Institution.objects.filter(pk=int(pk), published=True).first() if pk.isdecimal() and len(pk)<18 else None
+        if not school:
+            return error("Учреждение недоступно.", 404)
+        if action == "favorite":
+            if data.get("value") == "yes":
+                Favorite.objects.get_or_create(user=user, institution=school)
+            else:
+                Favorite.objects.filter(user=user, institution=school).delete()
+        else:
+            body = data.get("text", "").strip()
+            if not 1 <= len(body) <= 3000:
+                return error("Введите текст до 3000 символов.")
+            if action == "comment":
+                Comment.objects.create(author=user, institution=school, text=body)
+            else:
+                subject = data.get("subject", "").strip()
+                if not 1 <= len(subject) <= 200:
+                    return error("Укажите тему обращения до 200 символов.")
+                with transaction.atomic():
+                    inquiry = Inquiry.objects.create(author=user, institution=school, subject=subject,
+                        sender_name=user.first_name or user.username, email=user.email)
+                    Message.objects.create(author=user, inquiry=inquiry, text=body)
+    elif action in ("edit", "delete"):
+        pk = data.get("id", "")
+        comment = Comment.objects.filter(author=user, pk=int(pk)).exclude(status="deleted").first() if pk.isdecimal() and len(pk)<18 else None
+        if not comment:
+            return error("Комментарий не найден.", 404)
+        body = data.get("text", "").strip()
+        if action == "edit" and not 1 <= len(body) <= 3000:
+            return error("Введите текст до 3000 символов.")
+        comment.text = body if action == "edit" else ""
+        comment.status = "pending" if action == "edit" else "deleted"
+        comment.save()
+    elif action == "import":
+        ids = [int(x) for x in data.getlist("ids") if x.isdecimal() and len(x)<18]
+        Favorite.objects.bulk_create([Favorite(user=user, institution=s) for s in
+            Institution.objects.filter(pk__in=ids, published=True)], ignore_conflicts=True)
+    else:
+        return error("Неизвестное действие.")
+    return snapshot(request)

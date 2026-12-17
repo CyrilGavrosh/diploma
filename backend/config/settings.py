@@ -21,7 +21,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 import os
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'local-development-only')
+from django.core.management.utils import get_random_secret_key
+
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    key_file = BASE_DIR.parent / ".local" / "django.key"
+    key_file.parent.mkdir(mode=0o700, exist_ok=True)
+    if not key_file.exists():
+        with os.fdopen(os.open(key_file, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600), "w") as stream:
+            stream.write(get_random_secret_key())
+    SECRET_KEY = key_file.read_text().strip()
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+CSRF_FAILURE_VIEW = "catalog.accounts.csrf_error"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

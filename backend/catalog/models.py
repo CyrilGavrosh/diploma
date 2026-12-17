@@ -195,6 +195,8 @@ class Photo(m.Model):
 
 
 class Preferences(m.Model):
+    needs = m.ManyToManyField(Feature, blank=True)
+    consent_at = m.DateTimeField(null=True, blank=True)
     user = m.OneToOneField(USER, on_delete=m.CASCADE)
     high_contrast = m.BooleanField(default=False)
     font_percent = m.PositiveSmallIntegerField(default=100)

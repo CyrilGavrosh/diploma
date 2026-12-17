@@ -12,6 +12,7 @@ def catalog(request):
         return Response({"detail": "Слишком много условий"}, status=400)
     rows = search(params.get("city"), params.get("specialty"), features)
     return Response({
+        "featureIds": dict(Feature.objects.values_list("name", "id")),
         "features": list(Feature.objects.order_by("name").values_list("name", flat=True)),
         "cities": list(search().order_by("location__name").values_list("location__name", flat=True).distinct()),
         "specialties": sorted({s.name for b in search() for s in b.institution.specialties.all()}),
