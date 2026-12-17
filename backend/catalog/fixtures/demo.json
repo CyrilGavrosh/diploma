@@ -1,0 +1,297 @@
+[
+{
+  "model": "catalog.city",
+  "pk": 1,
+  "fields": {
+    "region": null,
+    "name": "Минск"
+  }
+},
+{
+  "model": "catalog.city",
+  "pk": 2,
+  "fields": {
+    "region": null,
+    "name": "Брест"
+  }
+},
+{
+  "model": "catalog.feature",
+  "pk": 1,
+  "fields": {
+    "name": "Доступный вход",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.feature",
+  "pk": 2,
+  "fields": {
+    "name": "Лифт",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.specialty",
+  "pk": 1,
+  "fields": {
+    "name": "Информатика",
+    "code": null,
+    "field": null,
+    "archived": false
+  }
+},
+{
+  "model": "catalog.specialty",
+  "pk": 2,
+  "fields": {
+    "name": "Дизайн",
+    "code": null,
+    "field": null,
+    "archived": false
+  }
+},
+{
+  "model": "catalog.institutiontype",
+  "pk": 1,
+  "fields": {
+    "name": "Университет"
+  }
+},
+{
+  "model": "catalog.institutiontype",
+  "pk": 2,
+  "fields": {
+    "name": "Колледж"
+  }
+},
+{
+  "model": "catalog.institution",
+  "pk": 1,
+  "fields": {
+    "name": "Альфа",
+    "short_name": "",
+    "kind": 1,
+    "city": null,
+    "address": "",
+    "website": "",
+    "description": "",
+    "support": "",
+    "published": true,
+    "verified_at": null,
+    "source": "",
+    "updated_at": "2026-12-17T17:31:09.908Z"
+  }
+},
+{
+  "model": "catalog.institution",
+  "pk": 2,
+  "fields": {
+    "name": "Бета",
+    "short_name": "",
+    "kind": 1,
+    "city": null,
+    "address": "",
+    "website": "",
+    "description": "",
+    "support": "",
+    "published": true,
+    "verified_at": null,
+    "source": "",
+    "updated_at": "2026-12-17T17:31:09.908Z"
+  }
+},
+{
+  "model": "catalog.institution",
+  "pk": 3,
+  "fields": {
+    "name": "Гамма",
+    "short_name": "",
+    "kind": 2,
+    "city": null,
+    "address": "",
+    "website": "",
+    "description": "",
+    "support": "",
+    "published": true,
+    "verified_at": null,
+    "source": "",
+    "updated_at": "2026-12-17T17:31:09.908Z"
+  }
+},
+{
+  "model": "catalog.building",
+  "pk": 1,
+  "fields": {
+    "institution": 1,
+    "name": "",
+    "location": 1,
+    "address": "ул. Учебная, 1",
+    "dormitory": false,
+    "latitude": null,
+    "longitude": null
+  }
+},
+{
+  "model": "catalog.building",
+  "pk": 2,
+  "fields": {
+    "institution": 1,
+    "name": "",
+    "location": 1,
+    "address": "ул. Учебная, 2",
+    "dormitory": false,
+    "latitude": null,
+    "longitude": null
+  }
+},
+{
+  "model": "catalog.building",
+  "pk": 3,
+  "fields": {
+    "institution": 2,
+    "name": "",
+    "location": 1,
+    "address": "ул. Учебная, 3",
+    "dormitory": false,
+    "latitude": null,
+    "longitude": null
+  }
+},
+{
+  "model": "catalog.building",
+  "pk": 4,
+  "fields": {
+    "institution": 3,
+    "name": "",
+    "location": 2,
+    "address": "ул. Учебная, 5",
+    "dormitory": false,
+    "latitude": null,
+    "longitude": null
+  }
+},
+{
+  "model": "catalog.program",
+  "pk": 1,
+  "fields": {
+    "institution": 1,
+    "specialty": 1,
+    "buildings": []
+  }
+},
+{
+  "model": "catalog.program",
+  "pk": 2,
+  "fields": {
+    "institution": 2,
+    "specialty": 1,
+    "buildings": []
+  }
+},
+{
+  "model": "catalog.program",
+  "pk": 3,
+  "fields": {
+    "institution": 3,
+    "specialty": 2,
+    "buildings": []
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 1,
+  "fields": {
+    "building": 1,
+    "feature": 1,
+    "available": true,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 2,
+  "fields": {
+    "building": 1,
+    "feature": 2,
+    "available": null,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 3,
+  "fields": {
+    "building": 2,
+    "feature": 1,
+    "available": false,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 4,
+  "fields": {
+    "building": 2,
+    "feature": 2,
+    "available": true,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 5,
+  "fields": {
+    "building": 3,
+    "feature": 1,
+    "available": true,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 6,
+  "fields": {
+    "building": 3,
+    "feature": 2,
+    "available": true,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 7,
+  "fields": {
+    "building": 4,
+    "feature": 1,
+    "available": true,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+},
+{
+  "model": "catalog.condition",
+  "pk": 8,
+  "fields": {
+    "building": 4,
+    "feature": 2,
+    "available": false,
+    "notes": "",
+    "source": "",
+    "checked_on": null
+  }
+}
+]

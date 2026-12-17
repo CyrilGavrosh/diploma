@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="win" width="32" height="46" patternUnits="userSpaceOnUse"><path fill="#4542a9" d="M7 6h15v30H7z"/><path fill="#9696f4" d="M8 7h3v29H8zM7 16h15v2H7z"/></pattern>
+<g id="tree"><path d="M0 0C-50 0-19-115 0-115S50 0 0 0" fill="#8480ee"/><path d="M0 20v-102M0-28l-14-17M0-40l13-20" stroke="#262765" stroke-width="3" fill="none"/></g>
+<g id="column"><path fill="#fffdf3" d="M0 0h23v110H0z"/><path fill="#bbbafa" d="M15 0h8v110h-8z"/><path fill="#f3efff" d="M-4 0h31v8H-4zM-4 103h31v9H-4z"/></g>
+</defs>
+<circle cx="441" cy="128" r="96" fill="#ffb562"/>
+<path fill="white" d="M80 119q3-18 25-16c11-41 69-39 77 3q26-7 32 13zM461 95q8-11 20-10c7-32 58-30 61 2q20-6 28 8z"/>
+<path fill="#cccbff" d="M0 315q103-177 244-95t256-28q88-81 160-60v230H0"/>
+<path fill="#a5a4fa" d="M0 332q70-82 148-64t209-25q129-72 283-22v150H0"/>
+<path d="M210 58q11-3 16 7 3-10 15-12M171 39q9-3 14 5 4-9 13-9M544 148q10-2 16 6 3-9 14-10" fill="none" stroke="#34346f" stroke-width="3" stroke-linecap="round"/>
+<use href="#tree" transform="translate(505 270) scale(1.15)"/>
+<path fill="#7975db" d="M100 178l90-19h250l76 19v140H100z"/>
+<path fill="#c7c7ff" d="M101 185h412v127H101z"/>
+<path fill="url(#win)" d="M102 186h405v127H102z"/>
+<path fill="#faf7ff" d="M95 177h422v10H95zM95 227h422v6H95z"/>
+<path fill="#343580" d="M197 175h222v137H197z"/>
+<path fill="#605bcc" d="M205 170h200v124H205z"/>
+<path stroke="#363579" stroke-width="4" d="M304 115V27"/>
+<path fill="#fa7048" d="M306 29q25-12 53 0v30q-24-11-53 0z"/>
+<path fill="#39388e" d="M177 169l127-79 129 79v15H177z"/>
+<path fill="#fffaf0" d="M178 169l126-72 128 72v10H178z"/>
+<path fill="#8985ea" d="M210 162l94-53 94 53z"/>
+<circle cx="304" cy="140" r="15" fill="#fffaf0"/><path d="M304 129v12l8 3" fill="none" stroke="#343580" stroke-width="3"/>
+<path fill="#292963" d="M280 292v-43a24 24 0 0 1 48 0v43"/>
+<use href="#column" x="202" y="185"/><use href="#column" x="245" y="185"/><use href="#column" x="340" y="185"/><use href="#column" x="383" y="185"/>
+<path fill="#fffaf0" d="M188 296h231v9H188zM175 308h257v10H175z"/>
+<use href="#tree" transform="translate(127 295) scale(1.2)"/><use href="#tree" transform="translate(468 301) scale(.8)"/>
+<path fill="#4945a8" d="M12 350q0-61 54-57c-2-45 67-52 80-10q36-8 47 27 33-10 55 40zM393 350q5-59 60-47 8-44 62-34 25-80 95-26l40 6v111z"/>
+<path fill="#282764" d="M0 350q18-55 65-42 33-36 66 3 35-9 54 39zM472 350q0-54 57-43 31-60 83-19l38-10v82z"/>
+</svg>
