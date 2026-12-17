@@ -4,3 +4,4 @@ import "@fontsource-variable/manrope";
 import "./src/style.css";
 createRoot(document.getElementById("root")!).render(<App />);
 import "./src/cards.css";
+import "./src/institution/institution.css";

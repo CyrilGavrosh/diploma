@@ -2,6 +2,7 @@ export type Building = {
   id: number;
   institution: number;
   name: string;
+  fullName: string;
   kind: string;
   city: string;
   address: string;

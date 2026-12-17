@@ -11,9 +11,11 @@ const demo: Record<string, [number, number]> = {
 };
 export default function CampusMap({
   rows,
+  onBuilding,
   open,
 }: {
   rows: Building[];
+  onBuilding?: (id: number) => void;
   open: (id: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -73,13 +75,19 @@ export default function CampusMap({
           alt: label.textContent,
           icon: L.divIcon({
             className: multi ? "pin cluster" : "pin",
-            html: "<b>" + (multi ? group.length : "◆") + "</b>",
+            html:
+              "<b>" +
+              (multi ? group.length : onBuilding ? rows.indexOf(b) + 1 : "◆") +
+              "</b>",
             iconSize: [34, 34],
           }),
         })
           .bindTooltip(label)
           .addTo(markers);
-        if (!multi) marker.on("click", () => open(b.institution));
+        if (!multi)
+          marker.on("click", () =>
+            onBuilding ? onBuilding(b.id) : open(b.institution),
+          );
         else if (map.getZoom() < 18)
           marker.on("click", () =>
             map.setView(pos, Math.min(18, map.getZoom() + 4)),
@@ -89,7 +97,8 @@ export default function CampusMap({
           for (const item of group) {
             const button = document.createElement("button");
             button.textContent = item.b.name + " · " + item.b.address;
-            button.onclick = () => open(item.b.institution);
+            button.onclick = () =>
+              onBuilding ? onBuilding(item.b.id) : open(item.b.institution);
             choices.append(button);
           }
           marker.bindPopup(choices);
@@ -99,7 +108,10 @@ export default function CampusMap({
     map.on("zoomend", draw);
     count(rows.length - points.length);
     if (points.length)
-      map.fitBounds(points, { padding: [45, 45], maxZoom: 14 });
+      map.fitBounds(points, {
+        padding: [45, 45],
+        maxZoom: onBuilding ? 18 : 14,
+      });
     draw();
     return () => {
       map.off("zoomend", draw);

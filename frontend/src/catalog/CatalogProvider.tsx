@@ -26,7 +26,28 @@ function useCatalogState() {
     JSON.parse(localStorage.chanceFavs || "[]"),
   );
   const [contrast, access] = useState(localStorage.chanceContrast === "true");
-  const [selected, open] = useState(0);
+  const [selected, setDialog] = useState(0);
+  const route = () =>
+    Number(location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0);
+  const [page, setPage] = useState(route);
+  useEffect(() => {
+    const back = () => {
+      setPage(route());
+      setDialog(0);
+      nav(false);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  const open = (id: number) => {
+    if (id <= 0) {
+      setDialog(id);
+      return;
+    }
+    history.pushState({}, "", "/institutions/" + id);
+    setPage(id);
+    window.scrollTo(0, 0);
+  };
   useEffect(() => {
     fetch("/api/catalog/")
       .then((r) => {
@@ -53,7 +74,7 @@ function useCatalogState() {
           (!city || city === b.city) &&
           (!spec || b.specialties.includes(spec)) &&
           features.every((x) => b.conditions[x] === true) &&
-          [b.kind, b.name, b.city, b.address, ...b.specialties]
+          [b.kind, b.fullName, b.name, b.city, b.address, ...b.specialties]
             .join(" ")
             .toLowerCase()
             .includes(q.trim().toLowerCase()),
@@ -66,9 +87,10 @@ function useCatalogState() {
       if (!grouped.has(b.institution)) grouped.set(b.institution, []);
       grouped.get(b.institution)!.push(b);
     }
-    return [...grouped.values()];
+    return [...grouped.values()].sort(
+      (a, b) => Number(!!b[0].website) - Number(!!a[0].website),
+    );
   }, [rows]);
-  const current = data?.items.find((b) => b.institution === selected);
   const reset = () => {
     setKind("");
     query("");
@@ -77,6 +99,10 @@ function useCatalogState() {
     filter([]);
   };
   const go = (id: string) => {
+    if (page) {
+      history.pushState({}, "", "/");
+      setPage(0);
+    }
     nav(false);
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
   };
@@ -114,11 +140,11 @@ function useCatalogState() {
     save,
     contrast,
     access,
+    page,
     selected,
     open,
     rows,
     groups,
-    current,
     reset,
     go,
     demo,
