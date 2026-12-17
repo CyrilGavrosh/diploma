@@ -1,0 +1,232 @@
+.quick,
+.cardActions,
+.cover,
+.location,
+.school p,
+.compare,
+footer {
+  display: flex;
+  align-items: center;
+}
+.quick {
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.quick button {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 10px 16px;
+  font-size: 14px;
+  gap: 7px;
+}
+.quick button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.quick svg,
+.location svg,
+.school p svg,
+.cardActions svg {
+  width: 17px;
+  height: 17px;
+}
+.school {
+  padding: 0 20px;
+  overflow: hidden;
+}
+.cover {
+  position: relative;
+  margin: 0 -20px 19px;
+  min-height: 62px;
+  padding: 12px;
+  align-items: flex-start;
+  background: #eeedff;
+}
+.campus {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cards .cover:has(.campus) {
+  aspect-ratio: 8/3;
+}
+.location,
+.cover .heart {
+  position: relative;
+  background: white;
+  border-radius: 22px;
+  padding: 7px 12px;
+  gap: 5px;
+  font-weight: 750;
+  font-size: 13px;
+}
+.cover .heart {
+  padding: 9px;
+  border: none;
+}
+.school h3 button {
+  font-size: 21px;
+}
+.school p {
+  gap: 8px;
+  margin: 9px 0 15px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.school .tags small {
+  font-size: 13px;
+}
+.school .tags div {
+  margin: 0 0 6px;
+}
+.cardActions {
+  margin-top: auto;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+.cardActions button,
+.guide button {
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--accent);
+  gap: 5px;
+}
+.cardActions button + button {
+  color: var(--muted);
+}
+.cardActions button[aria-pressed="true"] {
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.compare {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: #1a1b40;
+  color: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 28px #11134a33;
+  padding: 10px 12px 10px 20px;
+  gap: 10px;
+  white-space: nowrap;
+  max-width: 98vw;
+}
+.compare button:first-of-type {
+  background: white;
+  color: var(--accent);
+}
+.comparison {
+  width: min(94%, 820px);
+}
+.tableWrap {
+  overflow: auto;
+  margin-top: 24px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+thead {
+  background: #eeedff;
+}
+th small {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+td[data-yes="true"] {
+  color: #026149;
+  font-weight: 800;
+}
+.guide {
+  background: #eeedff;
+  padding: 32px 4%;
+  border-radius: 26px;
+}
+.guide > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  margin-top: 24px;
+}
+.guide section {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+.guide section > svg {
+  color: var(--accent);
+  width: 28px;
+  height: 28px;
+}
+.guide p {
+  font-size: 15px;
+  color: #444463;
+}
+.guide button {
+  margin-top: auto;
+}
+footer {
+  justify-content: space-between;
+  padding: 32px 0 90px;
+}
+footer .brand {
+  font-size: 22px;
+}
+#results {
+  padding-bottom: 36px;
+}
+@media (max-width: 850px) {
+  .guide > div {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .split .cards {
+    max-height: none;
+  }
+}
+@media (max-width: 700px) {
+  .quick {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .quick button {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  .quick svg {
+    width: 15px;
+  }
+  .compare {
+    font-size: 13px;
+    gap: 6px;
+    padding: 8px;
+  }
+  .compare button,
+  footer button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .guide {
+    padding: 24px;
+  }
+}

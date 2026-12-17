@@ -1,74 +1,74 @@
-import type { Building } from "../catalog/types";
 import {
   Heart,
-  Landmark,
-  School,
   MapPin,
-  BookOpen,
-  Check,
   ArrowUpRight,
+  Check,
+  Scale,
+  BookOpen,
 } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
+import type { Building } from "../catalog/types";
+import CampusArt from "./CampusArt";
 export default function InstitutionCard({ group }: { group: Building[] }) {
-  const { open, favs, save, toggle, data } = useCatalog();
-  const b = group[0];
-  const favorite = (b: Building) => (
-    <button
-      className="heart"
-      aria-label={"Избранное — " + b.name}
-      aria-pressed={favs.includes(b.institution)}
-      onClick={() => save(toggle(favs, b.institution))}
-    >
-      <Heart fill={favs.includes(b.institution) ? "currentColor" : "none"} />
-    </button>
-  );
-
+  const { favs, save, toggle, open, compare, setCompare, data, map } =
+    useCatalog();
+  const b = group[0],
+    id = b.institution;
+  const selected = compare.includes(id);
   return (
-    <>
-      <article key={b.institution}>
-        <div className="row">
-          <i className={"icon c" + (b.institution % 3)}>
-            {b.kind === "Колледж" ? (
-              <School />
-            ) : b.institution % 2 ? (
-              <Landmark />
-            ) : (
-              <BookOpen />
-            )}
-          </i>
-          <div>
-            <h3>
-              <button onClick={() => open(b.institution)}>
-                {b.kind} «{b.name}»
-              </button>
-            </h3>
-            <div className="sub">
-              <MapPin />
-              {[...new Set(group.map((x) => x.city))].join(", ")}
-            </div>
+    <article className="school">
+      <div className="cover">
+        {!map && <CampusArt variant={id % 3} />}
+        <span className="location">
+          <MapPin />
+          {[...new Set(group.map((x) => x.city))].join(", ")}
+        </span>
+        <button
+          className="heart"
+          aria-label={"Избранное — " + b.name}
+          aria-pressed={favs.includes(id)}
+          onClick={() => save(toggle(favs, id))}
+        >
+          <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
+        </button>
+      </div>
+      <h3>
+        <button onClick={() => open(id)}>
+          {b.kind} «{b.name}»
+        </button>
+      </h3>
+      <p>
+        <BookOpen />
+        {b.specialties.join(" · ") || "Специальности уточняются"}
+      </p>
+      <div className="tags">
+        {group.map((x) => (
+          <div key={x.id}>
+            <small>{x.address}</small>
+            {data?.features
+              .filter((f) => x.conditions[f])
+              .map((f) => (
+                <span key={f}>
+                  <Check />
+                  {f}
+                </span>
+              ))}
           </div>
-          {favorite(b)}
-        </div>
-        <p>{b.specialties.join(" · ") || "Специальности уточняются"}</p>
-        <div className="tags">
-          {group.map((x) => (
-            <div key={x.id}>
-              {group.length > 1 && <small>{x.address}</small>}
-              {data?.features
-                .filter((f) => x.conditions[f])
-                .map((f) => (
-                  <span key={f}>
-                    <Check />
-                    {f}
-                  </span>
-                ))}
-            </div>
-          ))}
-        </div>
-        <button className="more" onClick={() => open(b.institution)}>
+        ))}
+      </div>
+      <div className="cardActions">
+        <button onClick={() => open(id)}>
           Подробнее <ArrowUpRight />
         </button>
-      </article>
-    </>
+        <button
+          disabled={!selected && compare.length >= 3}
+          aria-pressed={selected}
+          onClick={() => setCompare(toggle(compare, id))}
+        >
+          <Scale />
+          {selected ? "Выбрано" : "Сравнить"}
+        </button>
+      </div>
+    </article>
   );
 }

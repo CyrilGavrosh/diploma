@@ -1,6 +1,7 @@
+import QuickFilters from "./QuickFilters";
 import CampusMap from "../catalog/CampusMap";
 import InstitutionCard from "./InstitutionCard";
-import { Map as MapIcon, List, X } from "lucide-react";
+import { Map as MapIcon, List } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
 export default function Results() {
   const {
@@ -8,9 +9,7 @@ export default function Results() {
     groups,
     map,
     showMap,
-    extra,
-    features,
-    spec,
+
     reset,
     error,
     data,
@@ -40,11 +39,7 @@ export default function Results() {
             </button>
           </div>
         </div>
-        {!extra && (features.length > 0 || spec) && (
-          <button className="clear" onClick={reset}>
-            {[spec, ...features].filter(Boolean).join(" · ")} <X />
-          </button>
-        )}
+        <QuickFilters />
         {error ? (
           <p role="alert">
             Каталог недоступен. <a href="/">Повторить</a>

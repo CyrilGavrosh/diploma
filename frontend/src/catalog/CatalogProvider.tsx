@@ -12,6 +12,8 @@ const toggle = <T,>(list: T[], x: T) =>
 function useCatalogState() {
   const [data, set] = useState<Catalog>(),
     [error, fail] = useState(false);
+  const [kind, setKind] = useState("");
+  const [compare, setCompare] = useState<number[]>([]);
   const [q, query] = useState(""),
     [city, choose] = useState(""),
     [spec, study] = useState(""),
@@ -47,6 +49,7 @@ function useCatalogState() {
       data?.items.filter(
         (b) =>
           (!saved || favs.includes(b.institution)) &&
+          (!kind || kind === b.kind) &&
           (!city || city === b.city) &&
           (!spec || b.specialties.includes(spec)) &&
           features.every((x) => b.conditions[x] === true) &&
@@ -55,7 +58,7 @@ function useCatalogState() {
             .toLowerCase()
             .includes(q.trim().toLowerCase()),
       ) || [],
-    [data, saved, favs, q, city, spec, features],
+    [data, kind, saved, favs, q, city, spec, features],
   );
   const groups = useMemo(() => {
     const grouped = new Map<number, Building[]>();
@@ -67,6 +70,7 @@ function useCatalogState() {
   }, [rows]);
   const current = data?.items.find((b) => b.institution === selected);
   const reset = () => {
+    setKind("");
     query("");
     choose("");
     study("");
@@ -84,6 +88,10 @@ function useCatalogState() {
   );
 
   return {
+    kind,
+    setKind,
+    compare,
+    setCompare,
     data,
     error,
     q,
