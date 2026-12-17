@@ -1,0 +1,129 @@
+import {
+  useEffect,
+  useMemo,
+  useState,
+  createContext,
+  useContext,
+  type ReactNode,
+} from "react";
+import type { Building, Catalog } from "./types";
+const toggle = <T,>(list: T[], x: T) =>
+  list.includes(x) ? list.filter((y) => y !== x) : [...list, x];
+function useCatalogState() {
+  const [data, set] = useState<Catalog>(),
+    [error, fail] = useState(false);
+  const [q, query] = useState(""),
+    [city, choose] = useState(""),
+    [spec, study] = useState(""),
+    [features, filter] = useState<string[]>([]);
+  const [map, showMap] = useState(false),
+    [extra, expand] = useState(false),
+    [saved, only] = useState(false),
+    [menu, nav] = useState(false);
+  const [favs, save] = useState<number[]>(() =>
+    JSON.parse(localStorage.chanceFavs || "[]"),
+  );
+  const [contrast, access] = useState(localStorage.chanceContrast === "true");
+  const [selected, open] = useState(0);
+  useEffect(() => {
+    fetch("/api/catalog/")
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then(set)
+      .catch(() => fail(true));
+  }, []);
+  useEffect(() => {
+    localStorage.chanceFavs = JSON.stringify(favs);
+  }, [favs]);
+  useEffect(() => {
+    document.body.classList.toggle("contrast", contrast);
+    localStorage.chanceContrast = String(contrast);
+  }, [contrast]);
+
+  const rows = useMemo(
+    () =>
+      data?.items.filter(
+        (b) =>
+          (!saved || favs.includes(b.institution)) &&
+          (!city || city === b.city) &&
+          (!spec || b.specialties.includes(spec)) &&
+          features.every((x) => b.conditions[x] === true) &&
+          [b.kind, b.name, b.city, b.address, ...b.specialties]
+            .join(" ")
+            .toLowerCase()
+            .includes(q.trim().toLowerCase()),
+      ) || [],
+    [data, saved, favs, q, city, spec, features],
+  );
+  const groups = useMemo(() => {
+    const grouped = new Map<number, Building[]>();
+    for (const b of rows) {
+      if (!grouped.has(b.institution)) grouped.set(b.institution, []);
+      grouped.get(b.institution)!.push(b);
+    }
+    return [...grouped.values()];
+  }, [rows]);
+  const current = data?.items.find((b) => b.institution === selected);
+  const reset = () => {
+    query("");
+    choose("");
+    study("");
+    filter([]);
+  };
+  const go = (id: string) => {
+    nav(false);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  };
+  const demo = data?.items.some(
+    (b) =>
+      (b.name === "Альфа" && b.address === "ул. Учебная, 1") ||
+      (b.name === "Гамма" && b.id === 4) ||
+      (b.name === "Бета" && b.id === 3),
+  );
+
+  return {
+    data,
+    error,
+    q,
+    query,
+    city,
+    choose,
+    spec,
+    study,
+    features,
+    filter,
+    map,
+    showMap,
+    extra,
+    expand,
+    saved,
+    only,
+    menu,
+    nav,
+    favs,
+    save,
+    contrast,
+    access,
+    selected,
+    open,
+    rows,
+    groups,
+    current,
+    reset,
+    go,
+    demo,
+    toggle,
+  };
+}
+const Context = createContext<ReturnType<typeof useCatalogState> | null>(null);
+export function CatalogProvider({ children }: { children: ReactNode }) {
+  const value = useCatalogState();
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+export function useCatalog() {
+  const state = useContext(Context);
+  if (!state) throw Error("Missing CatalogProvider");
+  return state;
+}

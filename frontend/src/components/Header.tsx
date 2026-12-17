@@ -1,0 +1,102 @@
+import { GraduationCap, Heart, Menu, Eye } from "lucide-react";
+import { useCatalog } from "../catalog/CatalogProvider";
+export default function Header() {
+  const {
+    menu,
+    only,
+    reset,
+    showMap,
+    go,
+    open,
+    nav,
+    contrast,
+    access,
+    saved,
+    favs,
+  } = useCatalog();
+
+  return (
+    <>
+      <header id="top">
+        <div className="wrap bar">
+          <a className="brand" href="/" aria-label="Шанс, главная">
+            <i>
+              <GraduationCap />
+            </i>
+            Шанс
+          </a>
+          <nav className={menu ? "visible" : ""}>
+            <button
+              onClick={() => {
+                only(false);
+                reset();
+                showMap(false);
+                go("top");
+              }}
+            >
+              Главная
+            </button>
+            <button
+              onClick={() => {
+                only(false);
+                showMap(false);
+                go("results");
+              }}
+            >
+              Учреждения
+            </button>
+            <button
+              onClick={() => {
+                only(false);
+                showMap(true);
+                go("results");
+              }}
+            >
+              Карта
+            </button>
+            <button
+              onClick={() => {
+                open(-1);
+                nav(false);
+              }}
+            >
+              О проекте
+            </button>
+          </nav>
+          <div className="actions">
+            <button
+              aria-label="Повышенная контрастность"
+              title="Повышенная контрастность"
+              aria-pressed={contrast}
+              onClick={() => access(!contrast)}
+            >
+              <Eye />
+            </button>
+            <button
+              aria-label="Избранное"
+              className="saved"
+              aria-pressed={saved}
+              onClick={() => {
+                reset();
+                only(!saved);
+                go("results");
+              }}
+            >
+              <Heart />
+              <span>Избранное</span>
+              {favs.length || ""}
+            </button>
+            <button
+              className="mobile"
+              aria-label="Меню"
+              aria-expanded={menu}
+              onClick={() => nav(!menu)}
+            >
+              <Menu />
+            </button>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}

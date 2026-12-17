@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { Building } from "./types";
+
+const demo: Record<string, [number, number]> = {
+  "Альфа1ул. Учебная, 1": [53.908, 27.56],
+  "Альфа2ул. Учебная, 2": [53.89, 27.58],
+  "Бета3ул. Учебная, 3": [53.93, 27.61],
+  "Гамма4ул. Учебная, 5": [52.09, 23.69],
+};
+export default function CampusMap({
+  rows,
+  open,
+}: {
+  rows: Building[];
+  open: (id: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [failed, fail] = useState(false);
+  const [missing, count] = useState(0);
+  useEffect(() => {
+    const map = L.map(ref.current!, { scrollWheelZoom: false }).setView(
+      [53.4, 27.5],
+      7,
+    );
+    const tiles = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19,
+      },
+    );
+    tiles
+      .on("tileerror", () => fail(true))
+      .on("tileload", () => fail(false))
+      .addTo(map);
+    const markers = L.layerGroup().addTo(map);
+    const entries: { b: Building; pos: L.LatLngTuple }[] = [];
+    const points: L.LatLngTuple[] = [];
+    for (const b of rows) {
+      const pos: L.LatLngTuple | undefined =
+        b.lat != null && b.lng != null
+          ? [b.lat, b.lng]
+          : demo[b.name + b.id + b.address];
+      if (!pos) continue;
+      points.push(pos);
+      entries.push({ pos, b });
+    }
+    function draw() {
+      markers.clearLayers();
+      const groups: (typeof entries)[] = [];
+      for (const item of entries) {
+        const group = groups.find(
+          (g) =>
+            map
+              .latLngToLayerPoint(g[0].pos)
+              .distanceTo(map.latLngToLayerPoint(item.pos)) < 38,
+        );
+        if (group) group.push(item);
+        else groups.push([item]);
+      }
+      for (const group of groups) {
+        const { b, pos } = group[0],
+          multi = group.length > 1;
+        const label = document.createElement("span");
+        label.textContent = multi
+          ? "Корпусов: " + group.length
+          : b.name + " · " + b.address;
+        const marker = L.marker(pos, {
+          title: label.textContent,
+          alt: label.textContent,
+          icon: L.divIcon({
+            className: multi ? "pin cluster" : "pin",
+            html: "<b>" + (multi ? group.length : "◆") + "</b>",
+            iconSize: [34, 34],
+          }),
+        })
+          .bindTooltip(label)
+          .addTo(markers);
+        if (!multi) marker.on("click", () => open(b.institution));
+        else if (map.getZoom() < 18)
+          marker.on("click", () =>
+            map.setView(pos, Math.min(18, map.getZoom() + 4)),
+          );
+        else {
+          const choices = document.createElement("div");
+          for (const item of group) {
+            const button = document.createElement("button");
+            button.textContent = item.b.name + " · " + item.b.address;
+            button.onclick = () => open(item.b.institution);
+            choices.append(button);
+          }
+          marker.bindPopup(choices);
+        }
+      }
+    }
+    map.on("zoomend", draw);
+    count(rows.length - points.length);
+    if (points.length)
+      map.fitBounds(points, { padding: [45, 45], maxZoom: 14 });
+    draw();
+    return () => {
+      map.off("zoomend", draw);
+      map.remove();
+    };
+  }, [rows]);
+  return (
+    <div>
+      <div className="map" ref={ref} aria-label="Карта корпусов" />
+      {failed && (
+        <p role="status">
+          Не удалось загрузить карту. Адреса доступны в списке.
+        </p>
+      )}
+      {missing > 0 && <p>Корпусов без координат — {missing}</p>}
+    </div>
+  );
+}
