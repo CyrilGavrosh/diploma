@@ -52,3 +52,20 @@ class IntegrityTests(TestCase):
         other = Building.objects.exclude(institution=program.institution).first()
         with self.assertRaises(ValidationError):
             program.buildings.add(other)
+
+
+class MinskTests(TestCase):
+    def test_seed_and_visibility(self):
+        from django.core.management import call_command
+        call_command("minsk")
+        call_command("minsk")
+        self.assertEqual(Institution.objects.count(), 2)
+        for inst in Institution.objects.all():
+            url = f"/api/institutions/{inst.pk}/"
+            response = self.client.get(url).json()
+            self.assertEqual(len(response["buildings"]), 2)
+            self.assertEqual(response["buildings"][1]["evidence"], {})
+            self.assertGreaterEqual(len(response["admissions"]), 2)
+            inst.published = False
+            inst.save()
+            self.assertEqual(self.client.get(url).status_code, 404)

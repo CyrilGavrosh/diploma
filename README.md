@@ -61,3 +61,13 @@ npm --prefix frontend run build
 React отправит запрос в Django. Серверный адаптер LLM преобразует текст в город, специальность и список условий. Валидатор сверит значения со справочниками, при неоднозначности запросит уточнение. Далее catalog.services.search выполнит тот же поиск, что GET /api/catalog/. Карточки сформирует сервер по найденным записям. Неизвестные условия не считаются подтверждёнными.
 
 Ключ провайдера хранить на сервере. Модели не давать прямой доступ к БД. Исключить передачу персональных и медицинских сведений внешнему провайдеру без отдельного согласия. Для ответов по документам позже можно добавить поиск по утверждённым фрагментам с указанием источника и даты. Интеграции с LLM в этой версии нет.
+
+## Учреждения Минска
+
+После миграций выполните `.venv/bin/python backend/manage.py minsk`. Команда добавит две опубликованные карточки, оставит существующие данные без изменений. Сведения о приёме относятся к 2026 году. Ссылки на источники хранятся в Institution.source и Condition.source. Отметки на карте не заменяют обследование здания. Фото загружаются из frontend/public/campuses, подписи и атрибуция заданы в frontend/src/institution/photos.ts.
+
+Фотографии Homoatrox, 2019, Wikimedia Commons, без изменений, копии 1280 px.
+- [0.jpg — BSUIR_—_БДУІР_—_БГУИР_—_8th_campus_(03).jpg](https://commons.wikimedia.org/wiki/File:BSUIR_%E2%80%94_%D0%91%D0%94%D0%A3%D0%86%D0%A0_%E2%80%94_%D0%91%D0%93%D0%A3%D0%98%D0%A0_%E2%80%94_8th_campus_%2803%29.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [1.jpg — BSUIR_—_БДУІР_—_БГУИР_—_8th_campus_(01).jpg](https://commons.wikimedia.org/wiki/File:BSUIR_%E2%80%94_%D0%91%D0%94%D0%A3%D0%86%D0%A0_%E2%80%94_%D0%91%D0%93%D0%A3%D0%98%D0%A0_%E2%80%94_8th_campus_%2801%29.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [2.jpg — Minsk_State_Linguistic_University_1.jpg](https://commons.wikimedia.org/wiki/File:Minsk_State_Linguistic_University_1.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [3.jpg — Minsk_State_Linguistic_University_2.jpg](https://commons.wikimedia.org/wiki/File:Minsk_State_Linguistic_University_2.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
