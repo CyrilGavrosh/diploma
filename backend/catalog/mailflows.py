@@ -9,7 +9,7 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
-from django.core.mail.backends.smtp import EmailBackend
+from .smtp import SecureSMTP
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -53,7 +53,7 @@ def deliver(target, purpose, link):
             secret = Keyring().get_password("by.chance.diploma.smtp", email)
             if not secret:
                 raise RuntimeError("Missing Gmail credential")
-            connection = EmailBackend(host="smtp.gmail.com", port=465, use_ssl=True, use_tls=False,
+            connection = SecureSMTP(host="smtp.gmail.com", port=465, use_ssl=True, use_tls=False,
                                       username=email, password=secret, timeout=15)
             sender = f"Шанс <{email}>"
         title = TITLES[purpose]

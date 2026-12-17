@@ -1,3 +1,4 @@
+import MailPage from "./account/MailPage";
 import Account from "./account/Account";
 import AuthPage from "./account/AuthPage";
 import InstitutionPage from "./institution/InstitutionPage";
@@ -21,6 +22,7 @@ export default function App() {
 }
 function Content() {
   const { page } = useCatalog();
+  if (page === -4) return <MailPage key={location.pathname} />;
   if (page === -2 || page === -3)
     return <AuthPage key={page} signup={page === -3} />;
   if (page === -1) return <Account />;

@@ -3,3 +3,4 @@ djangorestframework>=3.16,<4
 psycopg[binary]>=3.3,<4
 argon2-cffi>=25.1,<26
 keyring>=25,<27; sys_platform == "darwin"
+certifi>=2025.1.31

@@ -53,15 +53,19 @@ function useCatalogState() {
   };
   const [selected, setDialog] = useState(0);
   const route = () =>
-    location.pathname === "/login"
-      ? -2
-      : location.pathname === "/register"
-        ? -3
-        : location.pathname === "/account"
-          ? -1
-          : Number(
-              location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0,
-            );
+    ["/forgot-password", "/resend", "/reset-email", "/verify-email"].includes(
+      location.pathname,
+    )
+      ? -4
+      : location.pathname === "/login"
+        ? -2
+        : location.pathname === "/register"
+          ? -3
+          : location.pathname === "/account"
+            ? -1
+            : Number(
+                location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0,
+              );
   const [page, setPage] = useState(route);
   useEffect(() => {
     const back = () => {

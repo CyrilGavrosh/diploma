@@ -1,5 +1,6 @@
 """Interactive setup. Credentials never pass through command-line arguments."""
 from pathlib import Path
+import certifi
 import getpass
 import re
 import smtplib
@@ -16,7 +17,7 @@ secret = getpass.getpass("Пароль приложения Google (ввод с�
 if len(secret) != 16:
     raise SystemExit("Нужен 16-значный пароль приложения Google.")
 try:
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=15) as smtp:
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(cafile=certifi.where()), timeout=15) as smtp:
         smtp.login(email, secret)
 except OSError:
     raise SystemExit("Не удалось войти в Gmail. Проверьте сеть и пароль приложения.")

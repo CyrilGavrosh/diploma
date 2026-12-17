@@ -5,6 +5,7 @@ export type Applicant = {
   first_name: string;
   last_name: string;
   email: string;
+  verified: boolean;
   contrast: boolean;
   favorites: number[];
   needs: string[];
@@ -24,7 +25,7 @@ export type Applicant = {
     messages: { mine: boolean; text: string; date: string }[];
   }[];
 };
-type Session = { csrf: string; user: Applicant | null };
+type Session = { localMail: boolean; csrf: string; user: Applicant | null };
 export function useAccount(
   ask: (mode: "login" | "register", pending?: number) => void,
 ) {
@@ -97,6 +98,7 @@ export function useAccount(
     busy,
     problem,
     report,
+    localMail: session?.localMail,
     ready: !!session,
   };
 }

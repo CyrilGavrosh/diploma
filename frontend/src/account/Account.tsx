@@ -283,8 +283,22 @@ function Dashboard({ user }: { user: Applicant }) {
               onSubmit={async (e) => {
                 e.preventDefault();
                 note("");
-                if (await send("profile", new FormData(e.currentTarget)))
-                  note("Изменения сохранены.");
+                const form = e.currentTarget;
+                const fields = new FormData(form);
+                const changing =
+                  String(fields.get("email")).trim().toLowerCase() !==
+                  user.email.toLowerCase();
+                if (await send("profile", fields)) {
+                  note(
+                    changing
+                      ? "Проверьте новую почту. Если адрес доступен, на него придёт ссылка. До подтверждения действует прежний адрес."
+                      : "Изменения сохранены.",
+                  );
+                  const password = form.elements.namedItem(
+                    "current_password",
+                  ) as HTMLInputElement;
+                  password.value = "";
+                }
               }}
             >
               <small>Логин · {user.username}</small>
@@ -310,8 +324,36 @@ function Dashboard({ user }: { user: Applicant }) {
                 <input
                   type="email"
                   name="email"
+                  key={user.email}
                   defaultValue={user.email}
                   required
+                />
+              </label>
+              {user.verified ? (
+                <small>Почта подтверждена</small>
+              ) : (
+                <>
+                  <small>
+                    Подтвердите текущий адрес для восстановления пароля.
+                  </small>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (await send("verify_profile"))
+                        note("Проверьте текущий почтовый ящик.");
+                    }}
+                  >
+                    Подтвердить текущую почту
+                  </button>
+                </>
+              )}
+              <label>
+                Текущий пароль для смены почты
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  name="current_password"
                 />
               </label>
               <fieldset>
