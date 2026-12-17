@@ -1,3 +1,4 @@
+import Feedback from "../account/Feedback";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -15,7 +16,7 @@ import AccessPanel from "./AccessPanel";
 import { date, type SiteDetails } from "./types";
 
 export default function InstitutionPage({ id }: { id: number }) {
-  const { data, error, go, open, favs, save, toggle } = useCatalog();
+  const { data, error, go, open, favs, favorite, toggle } = useCatalog();
   const [info, set] = useState<SiteDetails>(),
     [failed, fail] = useState(false),
     [active, choose] = useState<number>();
@@ -92,7 +93,7 @@ export default function InstitutionPage({ id }: { id: number }) {
             )}
             <button
               aria-pressed={favs.includes(id)}
-              onClick={() => save(toggle(favs, id))}
+              onClick={() => favorite(id)}
             >
               <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
               {favs.includes(id) ? "В избранном" : "В избранное"}
@@ -188,6 +189,18 @@ export default function InstitutionPage({ id }: { id: number }) {
       </section>
       {record && (
         <AccessPanel building={b} info={record} features={data.features} />
+      )}
+      <Feedback id={id} title={b.name} />
+      {info.reviews?.length > 0 && (
+        <section id="reviews">
+          <h2>Отзывы</h2>
+          {info.reviews.map((review, i) => (
+            <article key={i}>
+              <small>{date(review.created_at)}</small>
+              <p>{review.text}</p>
+            </article>
+          ))}
+        </section>
       )}
       <section id="contacts">
         <h2>Контакты и проживание</h2>

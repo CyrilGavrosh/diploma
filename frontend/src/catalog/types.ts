@@ -16,6 +16,7 @@ export type Building = {
 export type Catalog = {
   items: Building[];
   features: string[];
+  featureIds: Record<string, number>;
   cities: string[];
   specialties: string[];
 };

@@ -11,7 +11,7 @@ import type { Building } from "../catalog/types";
 import { photos } from "../institution/photos";
 import CampusArt from "./CampusArt";
 export default function InstitutionCard({ group }: { group: Building[] }) {
-  const { favs, save, toggle, open, compare, setCompare, data, map } =
+  const { favs, favorite, toggle, open, compare, setCompare, data, map } =
     useCatalog();
   const b = group[0],
     id = b.institution;
@@ -34,7 +34,7 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
           className="heart"
           aria-label={"Избранное — " + b.name}
           aria-pressed={favs.includes(id)}
-          onClick={() => save(toggle(favs, id))}
+          onClick={() => favorite(id)}
         >
           <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
         </button>

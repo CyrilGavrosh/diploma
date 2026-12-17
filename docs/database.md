@@ -1,6 +1,6 @@
 # «Шанс» — логическая и физическая модель данных
 
-В PostgreSQL создана 31 таблица приложения. Пользователи, группы, права и сессии принадлежат Django. Полное определение таблиц, ключей, индексов и проверок приведено в [SQL-выгрузке](schema.sql). Схему разворачивают миграции Django. Выгрузка нужна для изучения структуры и не содержит данных.
+В PostgreSQL созданы 32 таблицы приложения. Пользователи, группы, права и сессии принадлежат Django. Полное определение таблиц, ключей, индексов и проверок приведено в [SQL-выгрузке](schema.sql). Схему разворачивают миграции Django. Выгрузка нужна для изучения структуры и не содержит данных.
 
 ## Принятые решения
 
@@ -62,6 +62,8 @@ erDiagram
     auth_user ||--o{ membership : user_id
     auth_user ||--o{ message : author_id
     auth_user ||--o| preferences : user_id
+    preferences ||--o{ preferences_needs : preferences_id
+    feature ||--o{ preferences_needs : feature_id
     institution ||--o{ comment : institution_id
     institution ||--o{ favorite : institution_id
     institution ||--o{ inquiry : institution_id

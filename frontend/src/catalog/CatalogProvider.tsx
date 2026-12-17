@@ -1,3 +1,4 @@
+import { useAccount } from "../account/useAccount";
 import {
   useEffect,
   useMemo,
@@ -22,13 +23,30 @@ function useCatalogState() {
     [extra, expand] = useState(false),
     [saved, only] = useState(false),
     [menu, nav] = useState(false);
-  const [favs, save] = useState<number[]>(() =>
-    JSON.parse(localStorage.chanceFavs || "[]"),
+  const account = useAccount();
+  const { favs, user } = account;
+  const [guestContrast, setGuest] = useState(
+    localStorage.chanceContrast === "true",
   );
-  const [contrast, access] = useState(localStorage.chanceContrast === "true");
+  const contrast = user?.contrast ?? guestContrast;
+  const access = (value: boolean) => {
+    if (user) void account.send("contrast", { value: value ? "yes" : "no" });
+    else {
+      setGuest(value);
+      localStorage.chanceContrast = String(value);
+    }
+  };
+  const cabinet = () => {
+    nav(false);
+    history.pushState({}, "", "/account");
+    setPage(-1);
+    window.scrollTo(0, 0);
+  };
   const [selected, setDialog] = useState(0);
   const route = () =>
-    Number(location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0);
+    location.pathname === "/account"
+      ? -1
+      : Number(location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0);
   const [page, setPage] = useState(route);
   useEffect(() => {
     const back = () => {
@@ -58,11 +76,7 @@ function useCatalogState() {
       .catch(() => fail(true));
   }, []);
   useEffect(() => {
-    localStorage.chanceFavs = JSON.stringify(favs);
-  }, [favs]);
-  useEffect(() => {
     document.body.classList.toggle("contrast", contrast);
-    localStorage.chanceContrast = String(contrast);
   }, [contrast]);
 
   const rows = useMemo(
@@ -136,8 +150,8 @@ function useCatalogState() {
     only,
     menu,
     nav,
-    favs,
-    save,
+    ...account,
+    cabinet,
     contrast,
     access,
     page,

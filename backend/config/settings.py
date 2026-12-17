@@ -156,3 +156,6 @@ if not os.getenv("PGDATABASE") and LOCAL_DB.exists():
         "PASSWORD": LOCAL_DB.read_text().strip(),
     }
 MEDIA_ROOT = BASE_DIR.parent / ".local" / "uploads"
+
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]

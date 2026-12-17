@@ -1,7 +1,10 @@
-import { GraduationCap, Heart, Menu, Eye } from "lucide-react";
+import { GraduationCap, Heart, Menu, Eye, UserRound } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
 export default function Header() {
   const {
+    user,
+    ask,
+    cabinet,
     menu,
     only,
     reset,
@@ -77,6 +80,10 @@ export default function Header() {
               className="saved"
               aria-pressed={saved}
               onClick={() => {
+                if (!user) {
+                  ask("login");
+                  return;
+                }
                 reset();
                 only(!saved);
                 go("results");
@@ -85,6 +92,14 @@ export default function Header() {
               <Heart />
               <span>Избранное</span>
               {favs.length || ""}
+            </button>
+            <button
+              className="accountLink"
+              aria-label={user ? "Личный кабинет" : "Войти"}
+              onClick={() => (user ? cabinet() : ask("login"))}
+            >
+              <UserRound />
+              <span>{user ? "Кабинет" : "Войти"}</span>
             </button>
             <button
               className="mobile"

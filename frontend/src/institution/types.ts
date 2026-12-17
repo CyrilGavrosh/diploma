@@ -1,5 +1,6 @@
 export type SiteDetails = {
   title: string;
+  reviews: { text: string; created_at: string }[];
   source: string;
   support: string;
   updated: string;

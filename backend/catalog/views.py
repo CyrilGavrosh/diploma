@@ -37,6 +37,8 @@ def institution_detail(request, pk):
     return Response({
         "title": school.name, "source": school.source, "support": school.support,
         "updated": school.updated_at, "verified": school.verified_at,
+        "reviews": list(school.comment_set.filter(status="published", parent=None)
+                        .order_by("-created_at").values("text", "created_at")),
         "contacts": list(school.contact_set.values("department", "phone", "email", "hours")),
         "documents": list(school.document_set.filter(current=True).values("title","url","number","adopted")),
         "admissions": list(admissions.values("program__specialty__name","mode__name","year","requirements")),

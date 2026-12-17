@@ -1,7 +1,7 @@
 import { MapPinned, Heart, Scale, ArrowUp, GraduationCap } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
 export default function Guide() {
-  const { go, open, only, showMap, reset } = useCatalog();
+  const { user, ask, go, open, only, showMap, reset } = useCatalog();
   return (
     <>
       <section className="guide">
@@ -37,10 +37,14 @@ export default function Guide() {
             <h3>Сохраните варианты</h3>
             <p>
               Нажмите на сердце, чтобы вернуться к подборке позже. Избранное
-              сохранится в этом браузере.
+              сохранится в личном кабинете.
             </p>
             <button
               onClick={() => {
+                if (!user) {
+                  ask("login");
+                  return;
+                }
                 reset();
                 only(true);
                 go("results");

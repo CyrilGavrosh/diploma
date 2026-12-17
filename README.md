@@ -71,3 +71,11 @@ React отправит запрос в Django. Серверный адаптер
 - [1.jpg — BSUIR_—_БДУІР_—_БГУИР_—_8th_campus_(01).jpg](https://commons.wikimedia.org/wiki/File:BSUIR_%E2%80%94_%D0%91%D0%94%D0%A3%D0%86%D0%A0_%E2%80%94_%D0%91%D0%93%D0%A3%D0%98%D0%A0_%E2%80%94_8th_campus_%2801%29.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [2.jpg — Minsk_State_Linguistic_University_1.jpg](https://commons.wikimedia.org/wiki/File:Minsk_State_Linguistic_University_1.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [3.jpg — Minsk_State_Linguistic_University_2.jpg](https://commons.wikimedia.org/wiki/File:Minsk_State_Linguistic_University_2.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Кабинет абитуриента
+
+Откройте /account на локальном фронтенде. Вход по логину и паролю. Регистрация не выдаёт административные права. Django использует серверные сессии, CSRF и проверку пароля. Каждая установка создаёт собственный ключ в .local/django.key, если не задан DJANGO_SECRET_KEY. После смены ключа может потребоваться повторный вход.
+
+Избранное сохраняется в базе. При наличии предыдущей подборки в этом браузере её можно перенести вручную в разделе «Избранное». Условия обучения сохраняются с согласием. Чтобы удалить их, очистите все отметки и сохраните профиль.
+
+Отзывы видны публично только после изменения статуса на published. Вопросы сохраняются в Inquiry и Message. Ответ можно добавить в админке через Message, указав обращение и автора ответа. Статус обращения редактируется отдельно. Пересылка почты, подтверждение email и сброс пароля по ссылке не подключены. Локальный ограничитель попыток использует кеш процесса. Перед публичным запуском нужны отдельные настройки безопасности и общий кеш.

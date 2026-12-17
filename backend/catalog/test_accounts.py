@@ -71,3 +71,14 @@ class AccountTests(TestCase):
         for key in ["comments", "inquiries", "favorites"]:
             self.assertEqual(self.client.get(self.url).json()["user"][key], [])
         self.assertEqual(self.post("delete", id=Comment.objects.get().id).status_code, 404)
+
+    def test_only_moderated_reviews_are_public(self):
+        self.post(**self.registration)
+        self.post("comment", text="Тест")
+        url = f"/api/institutions/{self.school.pk}/"
+        self.assertEqual(Client().get(url).json()["reviews"], [])
+        Comment.objects.update(status="published")
+        review = Client().get(url).json()["reviews"][0]
+        self.assertEqual(set(review), {"text", "created_at"})
+        self.post("edit", id=Comment.objects.get().id, text="Правка")
+        self.assertEqual(Client().get(url).json()["reviews"], [])
