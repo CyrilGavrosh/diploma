@@ -37,3 +37,8 @@ urlpatterns += [
     path("api/moderation/", moderation),
     path("api/moderation/<int:pk>/", moderation),
 ]
+from catalog.management_api import manage
+urlpatterns += [
+    path("api/manage/<str:key>/", manage),
+    path("api/manage/<str:key>/<int:pk>/", manage),
+]

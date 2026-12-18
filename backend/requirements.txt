@@ -5,3 +5,5 @@ argon2-cffi>=25.1,<26
 keyring>=25,<27; sys_platform == "darwin"
 certifi>=2025.1.31
 Pillow>=12.3,<13
+openpyxl>=3.1.5,<4
+defusedxml>=0.7.1,<1
