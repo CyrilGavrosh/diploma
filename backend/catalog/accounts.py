@@ -1,4 +1,4 @@
-from .roles import administrator
+from .roles import role_for
 from django import forms
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
@@ -48,28 +48,30 @@ def snapshot(request):
     user = request.user
     if not user.is_authenticated:
         return JsonResponse(result)
+    role = role_for(user)
     prefs = Preferences.objects.get_or_create(user=user)[0]
     comments = Comment.objects.filter(author=user).exclude(status="deleted").order_by("-created_at")
     inquiries = Inquiry.objects.filter(author=user).select_related("institution").prefetch_related(
         "message_set").order_by("-created_at")
     result["user"] = {
-        "administrator": administrator(user),
-        "moderator": user.has_perm("catalog.change_proposal"),
-        "schools": list(user.membership_set.filter(active=True).values("institution_id", "institution__name", "institution__short_name")),
+        "role": role,
+        "administrator": role == "admin",
+        "moderator": role == "moderator",
+        "schools": list(user.membership_set.filter(active=True).values("institution_id", "institution__name", "institution__short_name")) if role == "representative" else [],
         "verified": bool(user.email and EmailIdentity.objects.filter(user=user, verified=user.email.lower()).exists()),
         "id": user.pk, "username": user.username, "first_name": user.first_name,
         "last_name": user.last_name, "email": user.email,
         "favorites": list(Favorite.objects.filter(user=user, institution__published=True)
-                          .values_list("institution_id", flat=True)),
-        "needs": list(prefs.needs.values_list("name", flat=True)) if prefs.consent_at else [],
+                          .values_list("institution_id", flat=True)) if role == "applicant" else [],
+        "needs": list(prefs.needs.values_list("name", flat=True)) if role == "applicant" and prefs.consent_at else [],
         "contrast": prefs.high_contrast,
-        "comments": list(comments.values("id", "institution__name", "text", "status", "created_at")),
+        "comments": list(comments.values("id", "institution__name", "text", "status", "created_at")) if role == "applicant" else [],
         "inquiries": [{
             "id": item.pk, "name": item.institution.name, "subject": item.subject,
             "status": item.status, "created_at": item.created_at,
             "messages": [{"mine": msg.author_id == user.pk, "text": msg.text, "date": msg.created_at}
                          for msg in sorted(item.message_set.all(), key=lambda msg: msg.pk)]
-        } for item in inquiries],
+        } for item in inquiries] if role == "applicant" else [],
     }
     return JsonResponse(result)
 
@@ -157,6 +159,8 @@ def account(request):
             return invalid(form)
         form.save()
         update_session_auth_hash(request, user)
+    elif action not in ("contrast",) and role_for(user) != "applicant":
+        return error("Действие доступно только абитуриентам.", 403)
     elif action == "profile":
         original = user.email
         form = Profile(data, instance=user)

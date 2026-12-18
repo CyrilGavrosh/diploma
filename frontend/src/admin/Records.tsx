@@ -11,7 +11,7 @@ const labels: Record<string, string> = {
   institution: "Учреждение",
   institutions: "Учреждения",
   active: "Вход разрешён",
-  admin: "Администратор сайта",
+  role: "Роль пользователя",
   moderator: "Модератор (отдельное право)",
   schools: "Представитель учреждений",
   first_name: "Имя",
@@ -186,7 +186,13 @@ export default function Records({
   );
 }
 
-function Control({ field: f }: { field: Field }) {
+function Control({
+  field: f,
+  onRole,
+}: {
+  field: Field;
+  onRole: (v: string) => void;
+}) {
   const label = labels[f.key] || f.key;
   const props = {
     name: f.key,
@@ -231,7 +237,12 @@ function Control({ field: f }: { field: Field }) {
       {f.type === "textarea" ? (
         <textarea {...props} rows={4} />
       ) : f.type === "select" ? (
-        <select {...props}>
+        <select
+          {...props}
+          onChange={
+            f.key === "role" ? (e) => onRole(e.target.value) : undefined
+          }
+        >
           <option value="">Выберите значение</option>
           {f.options.map(([v, n]) => (
             <option key={v} value={v}>
@@ -267,6 +278,7 @@ function Editor({
 }) {
   const { data, error } = useResource<Detail>(url, 0);
   const { refreshCatalog } = useCatalog();
+  const [role, setRole] = useState<string>();
   const [busy, wait] = useState(false),
     [problem, fail] = useState("");
   async function save(body: FormData, remove = false) {
@@ -331,9 +343,8 @@ function Editor({
           )}
           {resource === "users" && (
             <p>
-              Абитуриентам доступен базовый кабинет. Для назначения
-              представителя выберите учреждения. Администратор также получает
-              доступ к модерации.
+              У пользователя одна роль. При смене роли прежний доступ и
+              назначения представителя снимаются.
             </p>
           )}
           {data.locked ? (
@@ -349,9 +360,17 @@ function Editor({
                 void save(new FormData(e.currentTarget));
               }}
             >
-              {data.fields.map((f) => (
-                <Control key={f.key} field={f} />
-              ))}
+              {data.fields
+                .filter(
+                  (f) =>
+                    f.key !== "schools" ||
+                    (role ??
+                      data.fields.find((v) => v.key === "role")?.value) ===
+                      "representative",
+                )
+                .map((f) => (
+                  <Control key={f.key} field={f} onRole={setRole} />
+                ))}
               {resource === "photos" && (
                 <label>
                   Фотография до 5 МБ

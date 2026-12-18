@@ -9,6 +9,7 @@ export default function AuthPage({ signup }: { signup: boolean }) {
   const [submitted, setSubmitted] = useState(false);
   const {
     localMail,
+    loginRole,
     send,
     ready,
     problem,
@@ -118,6 +119,10 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                     return;
                   if (signup) {
                     setSubmitted(true);
+                    return;
+                  }
+                  if (loginRole.current !== "applicant") {
+                    cabinet();
                     return;
                   }
                   if (pending)

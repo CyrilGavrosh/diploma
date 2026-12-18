@@ -1,7 +1,7 @@
 import { MapPinned, Heart, Scale, ArrowUp, GraduationCap } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
 export default function Guide() {
-  const { user, ask, go, open, only, showMap, reset } = useCatalog();
+  const { canApply, user, ask, go, open, only, showMap, reset } = useCatalog();
   return (
     <>
       <section className="guide">
@@ -32,27 +32,29 @@ export default function Guide() {
             </p>
             <button onClick={() => go("results")}>К учреждениям →</button>
           </section>
-          <section>
-            <Heart />
-            <h3>Сохраните варианты</h3>
-            <p>
-              Нажмите на сердце, чтобы вернуться к подборке позже. Избранное
-              сохранится в личном кабинете.
-            </p>
-            <button
-              onClick={() => {
-                if (!user) {
-                  ask("login");
-                  return;
-                }
-                reset();
-                only(true);
-                go("results");
-              }}
-            >
-              Моё избранное →
-            </button>
-          </section>
+          {canApply && (
+            <section>
+              <Heart />
+              <h3>Сохраните варианты</h3>
+              <p>
+                Нажмите на сердце, чтобы вернуться к подборке позже. Избранное
+                сохранится в личном кабинете.
+              </p>
+              <button
+                onClick={() => {
+                  if (!user) {
+                    ask("login");
+                    return;
+                  }
+                  reset();
+                  only(true);
+                  go("results");
+                }}
+              >
+                Моё избранное →
+              </button>
+            </section>
+          )}
         </div>
       </section>
       <footer>

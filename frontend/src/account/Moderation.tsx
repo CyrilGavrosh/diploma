@@ -4,7 +4,6 @@ import {
   Inbox,
   History,
   LogOut,
-  Building2,
   ClipboardList,
   SearchX,
   RefreshCw,
@@ -56,7 +55,10 @@ type Detail = Item & {
     notes: string;
   }[];
 };
-const api = "/api/moderation/";
+function useReviewApi() {
+  const { user } = useCatalog();
+  return user?.role === "admin" ? "/api/manage/review/" : "/api/moderation/";
+}
 const when = (time: string) =>
   new Date(time).toLocaleString("ru-RU", {
     day: "numeric",
@@ -72,13 +74,11 @@ const decisions = [
 ] as const;
 const kinds = ["school", "contact", "campus", "program", "access", "photo"];
 const pending = (item: Item) => ["submitted", "review"].includes(item.status);
-export default function Moderation({
-  office,
-  admin,
-}: {
-  office?: () => void;
-  admin?: () => void;
-}) {
+export default function Moderation() {
+  return <ReviewQueue />;
+}
+export function ReviewQueue({ embedded = false }: { embedded?: boolean }) {
+  const api = useReviewApi();
   const { send, go } = useCatalog();
   const [history, archive] = useState(false),
     [page, jump] = useState(1),
@@ -116,6 +116,158 @@ export default function Moderation({
     tell(message);
     refresh((v) => v + 1);
   }
+  const tabs = (
+    <>
+      {" "}
+      <button aria-pressed={!history} onClick={() => tab(false)}>
+        <Inbox />
+        Очередь <small>{data?.pending}</small>
+      </button>
+      <button aria-pressed={history} onClick={() => tab(true)}>
+        <History />
+        История решений
+      </button>
+    </>
+  );
+  const panel = (
+    <>
+      {" "}
+      {id ? (
+        <Review key={id} id={id} back={back} />
+      ) : (
+        <>
+          <div className="officeTitle">
+            <h2>{history ? "История решений" : "Очередь заявок"}</h2>
+            <button aria-label="Обновить" onClick={() => refresh((v) => v + 1)}>
+              <RefreshCw />
+            </button>
+          </div>
+          {notice && <p role="status">{notice}</p>}
+          {!empty && (
+            <div className="modFilters">
+              <div className="inputShell">
+                <Search />
+                <input
+                  type="search"
+                  aria-label="Поиск заявок"
+                  placeholder="Вуз, автор или номер"
+                  value={q}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    jump(1);
+                  }}
+                />
+              </div>
+              <select
+                aria-label="Раздел"
+                value={kind}
+                onChange={(e) => {
+                  filter(e.target.value);
+                  jump(1);
+                }}
+              >
+                <option value="">Все разделы</option>
+                {kinds.map((k) => (
+                  <option key={k} value={k}>
+                    {title(k)}
+                  </option>
+                ))}
+              </select>
+              {history && (
+                <select
+                  aria-label="Решение"
+                  value={status}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    jump(1);
+                  }}
+                >
+                  <option value="">Все решения</option>
+                  {decisions.map(([k]) => (
+                    <option key={k} value={k}>
+                      {states[k]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+          {error ? (
+            <p role="alert">{error}</p>
+          ) : !data ? (
+            <p>Загружаем заявки…</p>
+          ) : (
+            <>
+              {!data.rows.length && (
+                <EmptyModeration
+                  filtered={filtered}
+                  history={history}
+                  reset={reset}
+                  switchTab={() => tab(!history)}
+                  hasHistory={data.history > 0}
+                  refresh={() => refresh((v) => v + 1)}
+                />
+              )}
+              {data.rows.map((item) => (
+                <button
+                  className="modRow"
+                  key={item.id}
+                  onClick={() => {
+                    select(item.id);
+                    tell("");
+                  }}
+                >
+                  <span>{item.kind === "photo" ? <Picture /> : <Inbox />}</span>
+                  <div>
+                    <strong>
+                      {item.school} · {title(item.kind)}
+                    </strong>
+                    <small>
+                      №{item.id} · {item.author} · {when(item.date)}
+                    </small>
+                  </div>
+                  <b data-state={item.status}>
+                    {pending(item)
+                      ? item.revision
+                        ? "Исправлено"
+                        : item.added
+                          ? "Добавление"
+                          : "Изменение"
+                      : states[item.status]}
+                  </b>
+                  <ChevronRight />
+                </button>
+              ))}
+              {data.pages > 1 && (
+                <div className="officeTitle">
+                  <button
+                    disabled={data.page <= 1}
+                    onClick={() => jump(data.page - 1)}
+                  >
+                    Назад
+                  </button>
+                  {data.page} / {data.pages}
+                  <button
+                    disabled={data.page >= data.pages}
+                    onClick={() => jump(data.page + 1)}
+                  >
+                    Далее
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+  if (embedded)
+    return (
+      <div className="adminReview">
+        <div className="adminTabs">{tabs}</div>
+        {panel}
+      </div>
+    );
   return (
     <main className="wrap cabinet office moderation">
       <div className="welcome">
@@ -132,26 +284,7 @@ export default function Moderation({
       </div>
       <div className="dashboard">
         <aside>
-          {admin && (
-            <button onClick={admin}>
-              <ArrowLeft />
-              Управление
-            </button>
-          )}
-          <button aria-pressed={!history} onClick={() => tab(false)}>
-            <Inbox />
-            Очередь <small>{data?.pending}</small>
-          </button>
-          <button aria-pressed={history} onClick={() => tab(true)}>
-            <History />
-            История решений
-          </button>
-          {office && (
-            <button onClick={office}>
-              <Building2 />
-              Учреждение
-            </button>
-          )}
+          {tabs}
           <button
             onClick={async () => {
               if (await send("logout")) go("top");
@@ -161,140 +294,7 @@ export default function Moderation({
             Выйти
           </button>
         </aside>
-        <section className="panel">
-          {id ? (
-            <Review key={id} id={id} back={back} />
-          ) : (
-            <>
-              <div className="officeTitle">
-                <h2>{history ? "История решений" : "Очередь заявок"}</h2>
-                <button
-                  aria-label="Обновить"
-                  onClick={() => refresh((v) => v + 1)}
-                >
-                  <RefreshCw />
-                </button>
-              </div>
-              {notice && <p role="status">{notice}</p>}
-              {!empty && (
-                <div className="modFilters">
-                  <div className="inputShell">
-                    <Search />
-                    <input
-                      type="search"
-                      aria-label="Поиск заявок"
-                      placeholder="Вуз, автор или номер"
-                      value={q}
-                      onChange={(e) => {
-                        search(e.target.value);
-                        jump(1);
-                      }}
-                    />
-                  </div>
-                  <select
-                    aria-label="Раздел"
-                    value={kind}
-                    onChange={(e) => {
-                      filter(e.target.value);
-                      jump(1);
-                    }}
-                  >
-                    <option value="">Все разделы</option>
-                    {kinds.map((k) => (
-                      <option key={k} value={k}>
-                        {title(k)}
-                      </option>
-                    ))}
-                  </select>
-                  {history && (
-                    <select
-                      aria-label="Решение"
-                      value={status}
-                      onChange={(e) => {
-                        choose(e.target.value);
-                        jump(1);
-                      }}
-                    >
-                      <option value="">Все решения</option>
-                      {decisions.map(([k]) => (
-                        <option key={k} value={k}>
-                          {states[k]}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              )}
-              {error ? (
-                <p role="alert">{error}</p>
-              ) : !data ? (
-                <p>Загружаем заявки…</p>
-              ) : (
-                <>
-                  {!data.rows.length && (
-                    <EmptyModeration
-                      filtered={filtered}
-                      history={history}
-                      reset={reset}
-                      switchTab={() => tab(!history)}
-                      hasHistory={data.history > 0}
-                      refresh={() => refresh((v) => v + 1)}
-                    />
-                  )}
-                  {data.rows.map((item) => (
-                    <button
-                      className="modRow"
-                      key={item.id}
-                      onClick={() => {
-                        select(item.id);
-                        tell("");
-                      }}
-                    >
-                      <span>
-                        {item.kind === "photo" ? <Picture /> : <Inbox />}
-                      </span>
-                      <div>
-                        <strong>
-                          {item.school} · {title(item.kind)}
-                        </strong>
-                        <small>
-                          №{item.id} · {item.author} · {when(item.date)}
-                        </small>
-                      </div>
-                      <b data-state={item.status}>
-                        {pending(item)
-                          ? item.revision
-                            ? "Исправлено"
-                            : item.added
-                              ? "Добавление"
-                              : "Изменение"
-                          : states[item.status]}
-                      </b>
-                      <ChevronRight />
-                    </button>
-                  ))}
-                  {data.pages > 1 && (
-                    <div className="officeTitle">
-                      <button
-                        disabled={data.page <= 1}
-                        onClick={() => jump(data.page - 1)}
-                      >
-                        Назад
-                      </button>
-                      {data.page} / {data.pages}
-                      <button
-                        disabled={data.page >= data.pages}
-                        onClick={() => jump(data.page + 1)}
-                      >
-                        Далее
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </section>
+        <section className="panel">{panel}</section>
       </div>
     </main>
   );
@@ -307,7 +307,7 @@ function Review({
   back: (message?: string) => void;
 }) {
   const [version, refresh] = useState(0);
-  const url = api + id + "/";
+  const url = useReviewApi() + id + "/";
   const { data: item, error } = useResource<Detail>(url, version);
   const [all, show] = useState(false),
     [photo, loaded] = useState(false);
@@ -462,6 +462,8 @@ function Decision({
   back: (s: string) => void;
   blocked: boolean;
 }) {
+  const api = useReviewApi();
+  const { refreshCatalog } = useCatalog();
   const [decision, pick] = useState(""),
     [notes, write] = useState(""),
     [error, fail] = useState(""),
@@ -483,7 +485,10 @@ function Decision({
           });
           const result = await res.json();
           if (!res.ok) fail(result.error || "Не удалось сохранить решение.");
-          else back("Заявка №" + item.id + " · " + states[decision]);
+          else {
+            if (approve) refreshCatalog();
+            back("Заявка №" + item.id + " · " + states[decision]);
+          }
         } catch {
           fail("Проверьте соединение и обновите заявку.");
         } finally {

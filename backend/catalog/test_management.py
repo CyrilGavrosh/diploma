@@ -30,17 +30,19 @@ class AdminTests(TestCase):
             "version": self.client.get(url).json()["version"],
             "active": "on",
             "schools": [self.school.pk],
-            "moderator": "on",
+            "role": "moderator",
             "is_superuser": "on",
         }
+        self.assertEqual(self.client.post(url, body).status_code, 400)
+        body["role"]="representative"
         self.assertEqual(self.client.post(url, body).status_code, 200)
         self.user.refresh_from_db()
         self.assertFalse(administrator(self.user))
-        self.assertTrue(self.user.has_perm("catalog.change_proposal"))
+        self.assertFalse(self.user.has_perm("catalog.change_proposal"))
         self.assertTrue(self.user.membership_set.get().active)
         self.assertEqual(self.client.post(url, body).status_code, 409)
         self.assertEqual(
-            self.client.post(url, {"version": self.client.get(url).json()["version"]}).status_code, 200
+            self.client.post(url, {"role":"applicant", "version": self.client.get(url).json()["version"]}).status_code, 200
         )
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_active)
@@ -129,10 +131,31 @@ class AdminTests(TestCase):
         url = f"/api/manage/users/{self.user.pk}/"
         for state in [True, False]:
             body = {"active": "on", "version": self.client.get(url).json()["version"]}
-            if state:
-                body["admin"] = "on"
+            body["role"]="admin" if state else "applicant"
             self.assertEqual(self.client.post(url, body).status_code, 200)
             user = User.objects.get(pk=self.user.pk)
             self.assertEqual(administrator(user), state)
             self.assertEqual(user.has_perm("catalog.change_proposal"), state)
             self.assertFalse(user.is_staff)
+
+    def test_cabinet_access_matrix(self):
+        from django.contrib.auth.models import Permission
+        users = {role: User.objects.create_user(role,password="Demo-Example-2026") for role in
+                 ("applicant","representative","moderator","admin")}
+        assign_admin(users["admin"])
+        users["moderator"].user_permissions.add(Permission.objects.get(
+            content_type__app_label="catalog",codename="change_proposal"))
+        m.Membership.objects.create(user=users["representative"],institution=self.school,active=True)
+        urls = {"/api/manage/stats/":"admin","/api/manage/review/":"admin",
+                "/api/moderation/":"moderator",f"/api/office/{self.school.pk}/":"representative"}
+        for role in users:
+            self.client.logout()
+            result=self.client.post("/api/account/",{"action":"login","username":role,"password":"Demo-Example-2026"})
+            self.assertEqual(result.json()["user"]["role"],role)
+            for url,allowed in urls.items():
+                with self.subTest(role=role,url=url):
+                    self.assertEqual(self.client.get(url).status_code,200 if role==allowed else 403)
+                    if role!=allowed:
+                        self.assertEqual(self.client.post(url,{}).status_code,403)
+            result=self.client.post("/api/account/",{"action":"favorite","institution":self.school.pk,"value":"yes"})
+            self.assertEqual(result.status_code,200 if role=="applicant" else 403)

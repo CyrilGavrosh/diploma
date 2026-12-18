@@ -22,3 +22,19 @@ def assign_admin(user):
         Permission.objects.get(content_type__app_label="catalog", codename="change_proposal")
     )
     user.groups.add(group)
+
+
+ROLES = {"applicant": "Абитуриент", "representative": "Представитель",
+         "moderator": "Модератор", "admin": ADMIN}
+
+
+def role_for(user):
+    if not user.is_authenticated:
+        return "guest"
+    if user.is_superuser or user.groups.filter(name=ADMIN).exists():
+        return "admin"
+    if user.has_perm("catalog.change_proposal"):
+        return "moderator"
+    if user.membership_set.filter(active=True).exists():
+        return "representative"
+    return "applicant"

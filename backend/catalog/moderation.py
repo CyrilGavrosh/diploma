@@ -1,3 +1,4 @@
+from .roles import role_for
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError, ObjectDoesNotExist
@@ -78,8 +79,8 @@ def details(item, user):
 
 @never_cache
 @require_http_methods(["GET", "POST"])
-def moderation(request, pk=None):
-    if not request.user.has_perm("catalog.change_proposal"):
+def moderation(request, pk=None, required_role="moderator"):
+    if role_for(request.user) != required_role or not request.user.has_perm("catalog.change_proposal"):
         return error("Нет доступа к модерации.", 403)
     items = Proposal.objects.exclude(status="draft").select_related("institution", "author")
     if request.method == "POST":

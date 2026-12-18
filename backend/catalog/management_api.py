@@ -21,7 +21,7 @@ from django.views.decorators.http import require_http_methods
 from . import models as m
 from .accounts import error
 from .office import store_image
-from .roles import ADMIN, administrator, assign_admin
+from .roles import ADMIN, ROLES, administrator, assign_admin, role_for
 
 # Only explicitly listed fields can be read or changed through the site.
 RESOURCES = {
@@ -122,13 +122,7 @@ def audit(actor, obj, message, action=CHANGE):
 
 def summary(key, obj):
     if key == "users":
-        roles = []
-        if administrator(obj):
-            roles.append("Администратор")
-        if obj.has_perm("catalog.change_proposal") and not roles:
-            roles.append("Модератор")
-        if obj.membership_set.filter(active=True).exists():
-            roles.append("Представитель")
+        roles = [ROLES[role_for(obj)]]
         return (
             obj.username,
             " · ".join([obj.email, *roles] if roles else [obj.email, "Абитуриент"]).strip(" ·"),
@@ -175,13 +169,7 @@ def form_for(key, obj, data=None):
         form.fields.update(
             {
                 "active": forms.BooleanField(required=False, initial=obj.is_active),
-                "admin": forms.BooleanField(required=False, initial=administrator(obj)),
-                "moderator": forms.BooleanField(
-                    required=False,
-                    initial=obj.user_permissions.filter(
-                        content_type__app_label="catalog", codename="change_proposal"
-                    ).exists(),
-                ),
+                "role": forms.ChoiceField(choices=list(ROLES.items()), initial=role_for(obj)),
                 "schools": forms.ModelMultipleChoiceField(
                     m.Institution.objects.all(),
                     required=False,
@@ -257,12 +245,15 @@ def save_user(user, cleaned):
         for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
             if session.get_decoded().get("_auth_user_id") == str(user.pk):
                 session.delete()
-    if cleaned["admin"] and not administrator(user):
+    role = cleaned["role"]
+    if (role == "representative") != bool(cleaned["schools"]):
+        raise ValidationError("Учреждения нужно выбрать только для представителя.")
+    if role == "admin":
         assign_admin(user)
-    elif not cleaned["admin"]:
+    else:
         user.groups.remove(*user.groups.filter(name=ADMIN))
     permission = Permission.objects.get(content_type__app_label="catalog", codename="change_proposal")
-    if cleaned["moderator"]:
+    if role == "moderator":
         user.user_permissions.add(permission)
     else:
         user.user_permissions.remove(permission)
@@ -272,6 +263,8 @@ def save_user(user, cleaned):
         m.Membership.objects.update_or_create(user=user, institution=school, defaults={"active": True})
     user.is_active = cleaned["active"]
     user.save(update_fields=["is_active"])
+    if role_for(User.objects.get(pk=user.pk)) != role:
+        raise ValidationError("Роль конфликтует с разрешениями группы Django.")
 
 
 def version(fields):

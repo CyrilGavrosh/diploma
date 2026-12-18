@@ -112,6 +112,7 @@ class OfficeTests(TestCase):
         for decision in ("revision", "rejected"):
             self.assertEqual(self.client.post(url, {"decision":decision, "notes":" "}).status_code, 400)
         self.assertEqual(self.client.post(url, {"decision":"revision", "notes":"Check"}).status_code, 200)
+        self.user.user_permissions.remove(permission)
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(self.url).json()["history"][0]["notes"], ["Check"])
         body = dict(kind="school", id=self.school.pk, revision=item.pk, description="Corrected")
@@ -129,7 +130,7 @@ class OfficeTests(TestCase):
         self.school.description = "Another edit"
         self.school.save()
         self.client.force_login(self.staff)
-        url = f"/api/moderation/{Proposal.objects.get().pk}/"
+        url = f"/api/manage/review/{Proposal.objects.get().pk}/"
         self.assertTrue(self.client.get(url).json()["warning"])
         self.assertEqual(self.client.post(url, {"decision":"approved"}).status_code, 400)
         self.assertEqual(self.client.post(url, {"decision":"rejected","notes":"Outdated"}).status_code, 200)

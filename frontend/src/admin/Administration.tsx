@@ -15,7 +15,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
-import Moderation from "../account/Moderation";
+import { ReviewQueue } from "../account/Moderation";
 import { useResource } from "../ui/useResource";
 import Records from "./Records";
 import Exchange from "./Exchange";
@@ -61,7 +61,7 @@ const labels: Record<string, string> = {
   complaints: "Жалобы",
 };
 export default function Administration() {
-  const { send, go, refreshCatalog } = useCatalog();
+  const { send, go } = useCatalog();
   const [key, set] = useState("stats"),
     [version, refresh] = useState(0);
   const [heading, , tabs] = sections.find(([, , items]) =>
@@ -71,15 +71,6 @@ export default function Administration() {
     set(next);
     refresh((v) => v + 1);
   }
-  if (key === "review")
-    return (
-      <Moderation
-        admin={() => {
-          refreshCatalog();
-          open("stats");
-        }}
-      />
-    );
   return (
     <main className="wrap cabinet office adminPage">
       <div className="welcome">
@@ -112,15 +103,17 @@ export default function Administration() {
           </button>
         </aside>
         <section className="panel">
-          <div className="officeTitle">
-            <h2>{heading}</h2>
-            <button
-              aria-label="Обновить раздел"
-              onClick={() => refresh((v) => v + 1)}
-            >
-              <RefreshCw />
-            </button>
-          </div>
+          {key !== "review" && (
+            <div className="officeTitle">
+              <h2>{heading}</h2>
+              <button
+                aria-label="Обновить раздел"
+                onClick={() => refresh((v) => v + 1)}
+              >
+                <RefreshCw />
+              </button>
+            </div>
+          )}
           {tabs.length > 1 && (
             <div className="adminTabs">
               {tabs.map((t) => (
@@ -134,7 +127,9 @@ export default function Administration() {
               ))}
             </div>
           )}
-          {key === "stats" ? (
+          {key === "review" ? (
+            <ReviewQueue embedded />
+          ) : key === "stats" ? (
             <Overview version={version} open={open} />
           ) : key === "excel" ? (
             <Exchange />

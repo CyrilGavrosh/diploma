@@ -16,7 +16,8 @@ import AccessPanel from "./AccessPanel";
 import { date, type SiteDetails } from "./types";
 
 export default function InstitutionPage({ id }: { id: number }) {
-  const { data, error, go, open, favs, favorite, toggle } = useCatalog();
+  const { canApply, data, error, go, open, favs, favorite, toggle } =
+    useCatalog();
   const [info, set] = useState<SiteDetails>(),
     [failed, fail] = useState(false),
     [active, choose] = useState<number>();
@@ -91,13 +92,15 @@ export default function InstitutionPage({ id }: { id: number }) {
                 Сайт учреждения <ArrowUpRight />
               </a>
             )}
-            <button
-              aria-pressed={favs.includes(id)}
-              onClick={() => favorite(id)}
-            >
-              <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
-              {favs.includes(id) ? "В избранном" : "В избранное"}
-            </button>
+            {canApply && (
+              <button
+                aria-pressed={favs.includes(id)}
+                onClick={() => favorite(id)}
+              >
+                <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
+                {favs.includes(id) ? "В избранном" : "В избранное"}
+              </button>
+            )}
           </div>
         </div>
         <Gallery uploads={info.photos} website={b.website} id={id} />
@@ -190,7 +193,7 @@ export default function InstitutionPage({ id }: { id: number }) {
       {record && (
         <AccessPanel building={b} info={record} features={data.features} />
       )}
-      <Feedback id={id} title={b.name} />
+      {canApply && <Feedback id={id} title={b.name} />}
       {info.reviews?.length > 0 && (
         <section id="reviews">
           <h2>Отзывы</h2>

@@ -8,7 +8,6 @@ import {
   Images,
   Inbox,
   History,
-  UserRound,
   LogOut,
   ArrowUpRight,
   RefreshCw,
@@ -73,13 +72,7 @@ export const states: Record<string, string> = {
 };
 export const title = (key: string) =>
   menu.find((m) => m[0] === key)?.[1] || "Изменение";
-export default function Office({
-  user,
-  personal,
-}: {
-  user: Applicant;
-  personal: () => void;
-}) {
+export default function Office({ user }: { user: Applicant }) {
   const [id, choose] = useState(user.schools[0].institution_id);
   const school =
     user.schools.find((s) => s.institution_id === id) ?? user.schools[0];
@@ -111,22 +104,13 @@ export default function Office({
       <Workspace
         key={school.institution_id}
         id={school.institution_id}
-        personal={personal}
         name={school.institution__name}
       />
     </main>
   );
 }
-function Workspace({
-  id,
-  personal,
-  name,
-}: {
-  id: number;
-  personal: () => void;
-  name: string;
-}) {
-  const { send, go, user } = useCatalog();
+function Workspace({ id, name }: { id: number; name: string }) {
+  const { send, go } = useCatalog();
   const [draft, revise] = useState<Data["history"][number]>();
   const [tab, set] = useState<Section>("school"),
     [data, load] = useState<Data>(),
@@ -208,10 +192,6 @@ function Workspace({
             )}
           </button>
         ))}
-        <button onClick={personal}>
-          <UserRound />
-          {user?.moderator ? "К модерации" : "Личный профиль"}
-        </button>
         <button
           onClick={async () => {
             if (await send("logout")) go("top");

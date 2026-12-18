@@ -34,6 +34,8 @@ urlpatterns += [
 ]
 from catalog.moderation import moderation
 urlpatterns += [
+    path("api/manage/review/", moderation, {"required_role": "admin"}),
+    path("api/manage/review/<int:pk>/", moderation, {"required_role": "admin"}),
     path("api/moderation/", moderation),
     path("api/moderation/<int:pk>/", moderation),
 ]

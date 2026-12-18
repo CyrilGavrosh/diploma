@@ -9,6 +9,7 @@ import {
 import { useCatalog } from "../catalog/CatalogProvider";
 export default function Header() {
   const {
+    canApply,
     user,
     page,
     ask,
@@ -83,24 +84,26 @@ export default function Header() {
             >
               <Eye />
             </button>
-            <button
-              aria-label="Избранное"
-              className="saved"
-              aria-pressed={saved}
-              onClick={() => {
-                if (!user) {
-                  ask("login");
-                  return;
-                }
-                reset();
-                only(!saved);
-                go("results");
-              }}
-            >
-              <Heart />
-              <span>Избранное</span>
-              {favs.length || ""}
-            </button>
+            {canApply && (
+              <button
+                aria-label="Избранное"
+                className="saved"
+                aria-pressed={saved}
+                onClick={() => {
+                  if (!user) {
+                    ask("login");
+                    return;
+                  }
+                  reset();
+                  only(!saved);
+                  go("results");
+                }}
+              >
+                <Heart />
+                <span>Избранное</span>
+                {favs.length || ""}
+              </button>
+            )}
             {!((user?.administrator || user?.moderator) && page === -1) && (
               <button
                 className="accountLink"

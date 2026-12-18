@@ -1,3 +1,4 @@
+from .roles import role_for
 from io import BytesIO
 from uuid import uuid4
 
@@ -178,7 +179,7 @@ def submit(request, school):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def office(request, pk):
-    if not request.user.is_authenticated:
+    if role_for(request.user) != "representative":
         return error("Войдите в кабинет.", 403)
     try:
         with transaction.atomic():

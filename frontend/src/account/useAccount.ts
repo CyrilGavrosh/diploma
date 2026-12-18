@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 export type Applicant = {
+  role: "applicant" | "representative" | "admin" | "moderator";
   administrator: boolean;
   moderator: boolean;
   schools: {
@@ -39,6 +40,7 @@ export function useAccount(
   const [session, set] = useState<Session>(),
     [busy, wait] = useState(false),
     [problem, report] = useState("");
+  const loginRole = useRef<Applicant["role"] | undefined>(undefined);
   const token = useRef(""),
     lock = useRef(false);
   async function send(
@@ -82,6 +84,7 @@ export function useAccount(
         report(result.error || "Повторите попытку.");
         return false;
       }
+      if (action === "login") loginRole.current = result.user?.role;
       token.current = result.csrf;
       set(result);
       return true;
@@ -117,6 +120,8 @@ export function useAccount(
   }
   return {
     user,
+    loginRole,
+    canApply: !user || user.role === "applicant",
     send,
     favs,
     favorite,

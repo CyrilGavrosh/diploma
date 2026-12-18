@@ -11,8 +11,17 @@ import type { Building } from "../catalog/types";
 import { photos } from "../institution/photos";
 import CampusArt from "./CampusArt";
 export default function InstitutionCard({ group }: { group: Building[] }) {
-  const { favs, favorite, toggle, open, compare, setCompare, data, map } =
-    useCatalog();
+  const {
+    canApply,
+    favs,
+    favorite,
+    toggle,
+    open,
+    compare,
+    setCompare,
+    data,
+    map,
+  } = useCatalog();
   const b = group[0],
     id = b.institution;
   const photo = photos(b.website)[0];
@@ -30,14 +39,16 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
           <MapPin />
           {[...new Set(group.map((x) => x.city))].join(", ")}
         </span>
-        <button
-          className="heart"
-          aria-label={"Избранное — " + b.name}
-          aria-pressed={favs.includes(id)}
-          onClick={() => favorite(id)}
-        >
-          <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
-        </button>
+        {canApply && (
+          <button
+            className="heart"
+            aria-label={"Избранное — " + b.name}
+            aria-pressed={favs.includes(id)}
+            onClick={() => favorite(id)}
+          >
+            <Heart fill={favs.includes(id) ? "currentColor" : "none"} />
+          </button>
+        )}
       </div>
       {photo && !map && (
         <small className="credit">
