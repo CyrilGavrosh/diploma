@@ -30,6 +30,13 @@ export function PasswordInput({
       <label htmlFor={id}>{label}</label>
       <div className="secretBox" data-valid={valid}>
         <input
+          placeholder={
+            current
+              ? "Введите пароль"
+              : name.endsWith("2")
+                ? "Ещё раз"
+                : "Минимум 15 символов"
+          }
           id={id}
           type={show ? "text" : "password"}
           required
@@ -89,10 +96,6 @@ export function NewPassword({
           );
         })}
       </ul>
-      <small>
-        Подойдёт длинная фраза. Сервер также проверит, что пароль не слишком
-        распространён и не похож на данные профиля.
-      </small>
       <PasswordInput
         name={prefix + "2"}
         label="Повторите пароль"

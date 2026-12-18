@@ -29,7 +29,7 @@ export default function AuthPage({ signup }: { signup: boolean }) {
   if (submitted)
     return (
       <main className="wrap authPage">
-        <div className="authGrid">
+        <div className={signup ? "authGrid registration" : "authGrid"}>
           <aside>
             <i>
               <GraduationCap />
@@ -39,8 +39,14 @@ export default function AuthPage({ signup }: { signup: boolean }) {
           <section>
             <h1>Проверьте почту</h1>
             <p>
-              Если адрес свободен, вы получите ссылку на 24 часа. Откройте её и
-              введите пароль, который только что придумали для «Шанса».
+              Для нового аккаунта придёт ссылка на 24 часа. Откройте её на этом
+              компьютере и введите пароль, который только что придумали для
+              «Шанса».
+            </p>
+            <p>
+              Если адрес уже зарегистрирован, новое письмо не придёт.{" "}
+              <a href="/login">Войдите</a> или{" "}
+              <a href="/forgot-password">восстановите пароль</a>.
             </p>
             {localMail && (
               <p className="mailInfo">
@@ -50,7 +56,7 @@ export default function AuthPage({ signup }: { signup: boolean }) {
             )}
             <a href="/resend">Запросить новую ссылку</a>
             <div className="authSwitch">
-              <a href="/login">Перейти ко входу</a>
+              <a href="/login">Войти после подтверждения</a>
             </div>
           </section>
         </div>
@@ -65,7 +71,7 @@ export default function AuthPage({ signup }: { signup: boolean }) {
         <ArrowLeft />
         {from > 0 ? "К учреждению" : "На главную"}
       </button>
-      <div className="authGrid">
+      <div className={signup ? "authGrid registration" : "authGrid"}>
         <aside>
           <i>
             <GraduationCap />
@@ -94,11 +100,11 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                 {pending
                   ? "После входа учреждение добавится в избранное."
                   : signup
-                    ? "Для активации профиля потребуется подтвердить почту."
+                    ? "После регистрации подтвердите адрес по ссылке из письма."
                     : "Введите логин и пароль от аккаунта «Шанс»."}
               </p>
               <form
-                className="fields"
+                className={signup ? "fields signupFields" : "fields"}
                 method="post"
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -127,20 +133,11 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                     <label>
                       Имя
                       <input
+                        placeholder="Анна"
                         name="first_name"
                         required
                         autoComplete="given-name"
                         maxLength={100}
-                      />
-                    </label>
-                    <label>
-                      Электронная почта
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        autoComplete="email"
-                        maxLength={254}
                       />
                     </label>
                   </>
@@ -148,6 +145,7 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                 <label>
                   Логин
                   <input
+                    placeholder="anna_s"
                     name="username"
                     required
                     autoComplete="username"
@@ -155,6 +153,19 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                     autoCapitalize="none"
                   />
                 </label>
+                {signup && (
+                  <label>
+                    Электронная почта
+                    <input
+                      type="email"
+                      placeholder="name@example.com"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      maxLength={254}
+                    />
+                  </label>
+                )}
                 {signup ? (
                   <NewPassword disabled={busy || !ready} />
                 ) : (
