@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 from .accounts import error
 from .models import (Institution, Membership, Contact, Building, Program, Specialty,
-                     Condition, City, Feature, Photo, Inquiry, Proposal, Review)
+                     Condition, City, Feature, Photo, Inquiry, Proposal, Review, Change)
 
 # Only these attributes can enter the moderation queue.
 EDITORS = {
@@ -118,10 +118,21 @@ def decide(pk, moderator, decision, notes=""):
     if (not moderator.has_perm("catalog.change_proposal") or
             item.author_id == moderator.pk or decision not in ("approved", "revision", "rejected")):
         raise ValidationError("Недопустимое решение.")
+    notes = notes.strip()
+    if decision != "approved" and not notes:
+        raise ValidationError("Укажите причину решения для представителя.")
+    if len(notes) > 2000:
+        raise ValidationError("Комментарий не должен превышать 2000 символов.")
     if decision == "approved":
         Membership.objects.select_for_update().get(user=item.author, institution=item.institution, active=True)
         school = Institution.objects.select_for_update().get(pk=item.institution_id)
-        validate(school, item.changes, True).save()
+        kind = item.changes["kind"]
+        if kind == "photo" and not default_storage.exists(item.changes["image"]):
+            raise ValidationError("Фотография недоступна.")
+        obj = validate(school, item.changes, True).save()
+        Change.objects.create(institution=school, proposal=item, author=moderator,
+                              entity=kind, object_id=obj.pk, before=item.changes.get("before"),
+                              after=snapshot(obj, EDITORS[kind][1]))
         Institution.objects.filter(pk=school.pk).update(updated_at=timezone.now())
     Review.objects.create(proposal=item, author=moderator, decision=decision, notes=notes)
     item.status = decision
@@ -151,6 +162,13 @@ def submit(request, school):
             raise ValidationError("Выберите специальность из списка или укажите новую.")
         values["new_specialty"] = data["new_specialty"].strip()
     change = dict(kind=kind, id=int(data.get("id") or 0), values=values)
+    if data.get("revision"):
+        previous = school.proposal_set.select_for_update().get(
+            pk=int(data["revision"]), author=request.user, status="revision")
+        if (previous.changes["kind"] != kind or previous.changes["id"] != change["id"]
+                or school.proposal_set.filter(changes__revision=previous.pk).exists()):
+            raise ValidationError("Проверьте исходную заявку. Возможно, исправления уже отправлены.")
+        change["revision"] = previous.pk
     validate(school, change)
     if kind == "photo":
         change["image"] = store_image(request.FILES.get("image"))
@@ -187,6 +205,7 @@ def office(request, pk):
                          applicant=q.author_id)
                     for q in school.inquiry_set.order_by("-created_at")],
         "history": [dict(id=p.pk, kind=p.changes.get("kind"), status=p.status, date=p.created_at,
+                         target=p.changes.get("id"), revision=p.changes.get("revision"),
                          values=p.changes.get("values"), notes=list(p.review_set.values_list("notes", flat=True)))
                     for p in school.proposal_set.filter(author=request.user).order_by("-pk")]
     })

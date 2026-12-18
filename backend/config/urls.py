@@ -32,3 +32,8 @@ urlpatterns += [
     path("api/photos/<int:pk>/", office.photo),
     path("api/preview/<int:pk>/", office.preview),
 ]
+from catalog.moderation import moderation
+urlpatterns += [
+    path("api/moderation/", moderation),
+    path("api/moderation/<int:pk>/", moderation),
+]

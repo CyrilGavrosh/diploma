@@ -88,3 +88,51 @@ class OfficeTests(TestCase):
             self.assertFalse(Photo.objects.filter(alt="Entrance").exists())
             decide(Proposal.objects.get().pk, self.staff, "approved")
             self.assertTrue(Photo.objects.get(alt="Entrance").file.size)
+
+    def test_decision_api(self):
+        from django.contrib.auth.models import Permission
+        from .models import Change
+        self.client.post(self.url, dict(kind="school", id=self.school.pk, description="New"))
+        item = Proposal.objects.get()
+        queue = "/api/moderation/"
+        url = f"{queue}{item.pk}/"
+        self.assertEqual(self.client.get(queue).status_code, 403)
+        self.assertEqual(self.client.post(url, {"decision": "approved"}).status_code, 403)
+        permission = Permission.objects.get(content_type__app_label="catalog", codename="change_proposal")
+        self.user.user_permissions.add(permission)
+        self.assertEqual(self.client.post(url, {"decision": "approved"}).status_code, 400)
+        moderator = User.objects.create(username="moderator")
+        moderator.user_permissions.add(permission)
+        self.client.force_login(moderator)
+        self.assertTrue(self.client.get("/api/account/").json()["user"]["moderator"])
+        self.assertEqual(self.client.get(queue, {"kind":"school", "q":"rep"}).json()["pending"], 1)
+        comparison = self.client.get(url).json()["fields"][0]
+        self.assertEqual(comparison["before"], self.school.description)
+        self.assertEqual(comparison["after"], "New")
+        for decision in ("revision", "rejected"):
+            self.assertEqual(self.client.post(url, {"decision":decision, "notes":" "}).status_code, 400)
+        self.assertEqual(self.client.post(url, {"decision":"revision", "notes":"Check"}).status_code, 200)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(self.url).json()["history"][0]["notes"], ["Check"])
+        body = dict(kind="school", id=self.school.pk, revision=item.pk, description="Corrected")
+        self.assertEqual(self.client.post(self.url, body).status_code, 200)
+        self.assertEqual(self.client.post(self.url, body).status_code, 400)
+        self.client.force_login(moderator)
+        url = f"{queue}{Proposal.objects.latest('pk').pk}/"
+        self.assertEqual(self.client.post(url, {"decision":"approved"}).status_code, 200)
+        self.assertEqual(self.client.post(url, {"decision":"approved"}).status_code, 409)
+        self.assertEqual(Change.objects.get().after["description"], "Corrected")
+        self.assertEqual(self.client.get(queue, {"history":"1"}).json()["history"], 2)
+
+    def test_rejection_and_staleness(self):
+        self.client.post(self.url, dict(kind="school", id=self.school.pk, description="New"))
+        self.school.description = "Another edit"
+        self.school.save()
+        self.client.force_login(self.staff)
+        url = f"/api/moderation/{Proposal.objects.get().pk}/"
+        self.assertTrue(self.client.get(url).json()["warning"])
+        self.assertEqual(self.client.post(url, {"decision":"approved"}).status_code, 400)
+        self.assertEqual(self.client.post(url, {"decision":"rejected","notes":"Outdated"}).status_code, 200)
+        self.school.refresh_from_db()
+        self.assertEqual(self.school.description, "Another edit")
+        self.assertEqual(self.client.get(url).json()["reviews"][0]["author__username"], self.staff.username)
