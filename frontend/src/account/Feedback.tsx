@@ -1,3 +1,4 @@
+import { Field } from "../ui/Field";
 import { useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
@@ -54,15 +55,20 @@ export default function Feedback({ id, title }: { id: number; title: string }) {
                 К обращению будут приложены имя и почта из профиля. Письмо по
                 электронной почте не отправляется.
               </small>
-              <label>
-                Тема
-                <input name="subject" required maxLength={200} />
-              </label>
+              <Field label="Тема" name="subject" required maxLength={200} />
             </>
           )}
           <label>
             {inquiry ? "Ваш вопрос" : "Ваш отзыв"}
-            <textarea name="text" rows={4} maxLength={3000} required />
+            <textarea
+              name="text"
+              placeholder={
+                inquiry ? "Что вы хотите уточнить?" : "Расскажите о своём опыте"
+              }
+              rows={4}
+              maxLength={3000}
+              required
+            />
           </label>
           <small>Не указывайте диагнозы и личные данные в тексте.</small>
           <button className="primary" disabled={busy}>

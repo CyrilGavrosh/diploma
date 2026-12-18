@@ -65,6 +65,7 @@ export default function SearchHero() {
           <button
             type="button"
             aria-expanded={extra}
+            aria-controls="extra-filters"
             onClick={() => expand(!extra)}
           >
             <SlidersHorizontal />
@@ -74,7 +75,11 @@ export default function SearchHero() {
         </form>
       </section>
       {extra && (
-        <div className="filters">
+        <div className="filters" id="extra-filters">
+          <div className="filterHeader">
+            <h3>Фильтры</h3>
+            <button onClick={reset}>Сбросить</button>
+          </div>
           <label>
             Специальность{" "}
             <select value={spec} onChange={(e) => study(e.target.value)}>
@@ -84,17 +89,30 @@ export default function SearchHero() {
               ))}
             </select>
           </label>
-          {data?.features.map((x) => (
-            <label key={x}>
-              <input
-                type="checkbox"
-                checked={features.includes(x)}
-                onChange={() => filter(toggle(features, x))}
-              />
-              {x}
-            </label>
-          ))}
-          <button onClick={reset}>Сбросить</button>
+          <fieldset>
+            <legend>Условия в одном корпусе</legend>
+            <div className="choices">
+              {data?.features.map((x) => (
+                <label key={x}>
+                  <input
+                    type="checkbox"
+                    checked={features.includes(x)}
+                    onChange={() => filter(toggle(features, x))}
+                  />
+                  {x}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            className="primary"
+            onClick={() => {
+              expand(false);
+              go("results");
+            }}
+          >
+            Показать результаты
+          </button>
         </div>
       )}
     </>

@@ -97,28 +97,22 @@ button {
   font-size: 15px;
   font-weight: 700;
 }
-button:hover,
-nav button:first-child,
+
 .more,
 .clear {
   color: var(--accent);
 }
-button:hover {
-  background: #f0efff;
-}
+
 .actions button,
 .tabs {
   background: #f3f4fa;
 }
 .actions button[aria-pressed="true"],
-.primary,
-.primary:hover {
+.primary {
   color: white;
   background: var(--accent);
 }
-.primary:hover {
-  filter: brightness(0.9);
-}
+
 .actions button:first-child {
   padding: 12px;
 }

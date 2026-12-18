@@ -23,65 +23,11 @@
   color: var(--muted);
   margin: 10px 0;
 }
-.fields {
-  display: grid;
-  gap: 14px;
-  margin: 20px 0 0;
-  min-width: 0;
-}
-.fields label {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 700;
-}
-.fields input:not([type="checkbox"]),
-.fields textarea {
-  font: inherit;
-  font-weight: 500;
-  display: block;
-  width: 100%;
-  padding: 11px 14px;
-  border: 1px solid #aaadc2;
-  border-radius: 12px;
-  background: white;
-  color: var(--ink);
-  resize: vertical;
-}
 .fields small,
 .cabinet small {
   color: var(--muted);
   font-size: 14px;
   display: block;
-}
-.fields fieldset {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-}
-.fields legend {
-  font-weight: 800;
-}
-.fields fieldset label {
-  display: flex;
-  padding: 7px 0;
-  font-weight: 550;
-}
-.fields input[type="checkbox"] {
-  flex-shrink: 0;
-  accent-color: var(--accent);
-  width: 19px;
-  height: 19px;
-}
-.fields .consent {
-  margin-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.authDialog .switchAuth {
-  margin: 10px auto 0;
-  color: var(--accent);
 }
 .fields [role="alert"],
 .accountAlert {

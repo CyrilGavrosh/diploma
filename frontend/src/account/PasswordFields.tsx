@@ -1,5 +1,12 @@
 import { useId, useState } from "react";
-import { Eye, EyeOff, CheckCircle2, Circle, XCircle } from "lucide-react";
+import {
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  Circle,
+  XCircle,
+} from "lucide-react";
 
 const rules = [
   ["Не менее 15 символов", (s: string) => Array.from(s).length >= 15],
@@ -12,6 +19,7 @@ export function PasswordInput({
   name,
   label,
   current = false,
+  optional = false,
   onValue,
   valid,
   description,
@@ -19,6 +27,7 @@ export function PasswordInput({
   name: string;
   label: string;
   current?: boolean;
+  optional?: boolean;
   onValue?: (s: string) => void;
   valid?: boolean;
   description?: string;
@@ -28,7 +37,8 @@ export function PasswordInput({
   return (
     <div className="secret">
       <label htmlFor={id}>{label}</label>
-      <div className="secretBox" data-valid={valid}>
+      <div className="secretBox inputShell" data-valid={valid}>
+        <LockKeyhole aria-hidden />
         <input
           placeholder={
             current
@@ -39,7 +49,7 @@ export function PasswordInput({
           }
           id={id}
           type={show ? "text" : "password"}
-          required
+          required={!optional}
           name={name}
           aria-invalid={valid === false}
           aria-describedby={description}

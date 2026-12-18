@@ -1,3 +1,4 @@
+import { Field } from "../ui/Field";
 import { useEffect, useState } from "react";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
@@ -130,41 +131,35 @@ export default function AuthPage({ signup }: { signup: boolean }) {
               >
                 {signup && (
                   <>
-                    <label>
-                      Имя
-                      <input
-                        placeholder="Анна"
-                        name="first_name"
-                        required
-                        autoComplete="given-name"
-                        maxLength={100}
-                      />
-                    </label>
+                    <Field
+                      label="Имя"
+                      placeholder="Анна"
+                      name="first_name"
+                      required
+                      autoComplete="given-name"
+                      maxLength={100}
+                    />
                   </>
                 )}
-                <label>
-                  Логин
-                  <input
-                    placeholder="anna_s"
-                    name="username"
-                    required
-                    autoComplete="username"
-                    maxLength={150}
-                    autoCapitalize="none"
-                  />
-                </label>
+                <Field
+                  label="Логин"
+                  placeholder="anna_s"
+                  name="username"
+                  required
+                  autoComplete="username"
+                  maxLength={150}
+                  autoCapitalize="none"
+                />
                 {signup && (
-                  <label>
-                    Электронная почта
-                    <input
-                      type="email"
-                      placeholder="name@example.com"
-                      name="email"
-                      required
-                      autoComplete="email"
-                      maxLength={254}
-                    />
-                  </label>
+                  <Field
+                    label="Электронная почта"
+                    type="email"
+                    placeholder="name@example.com"
+                    name="email"
+                    required
+                    autoComplete="email"
+                    maxLength={254}
+                  />
                 )}
                 {signup ? (
                   <NewPassword disabled={busy || !ready} />

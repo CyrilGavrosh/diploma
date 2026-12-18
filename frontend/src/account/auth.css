@@ -50,20 +50,6 @@
   color: var(--accent);
   text-underline-offset: 4px;
 }
-.secretBox {
-  position: relative;
-  margin-top: 6px;
-}
-.fields .secretBox input:not([type="checkbox"]) {
-  padding-right: 52px;
-}
-.secretBox button {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 10px;
-}
 .passwordRules {
   list-style: none;
   padding: 0;
@@ -88,14 +74,6 @@
 }
 .fields [data-valid="false"] {
   color: #a52540;
-}
-.fields .secretBox[data-valid="true"] input:not([type="checkbox"]) {
-  border: 2px solid #14815d;
-  background: #f4fff9;
-}
-.fields .secretBox[data-valid="false"] input:not([type="checkbox"]) {
-  border: 2px solid #bb2849;
-  background: #fff7f9;
 }
 .fields .match {
   font-size: 14px;
@@ -231,53 +209,6 @@
   grid-column: 1/-1;
   min-width: 0;
 }
-.signupFields > label:first-child {
-  grid-column: 1;
-  grid-row: 1;
-}
-.signupFields > label:nth-child(2) {
-  grid-column: 2;
-  grid-row: 1;
-}
-.signupFields > label:nth-child(3) {
-  grid-row: 2;
-}
-.authGrid .fields label {
-  font-size: 14px;
-  line-height: 20px;
-  gap: 7px;
-}
-.authGrid .secretBox {
-  margin-top: 7px;
-}
-.authGrid .fields input:not([type="checkbox"]) {
-  background: #fafaff;
-  border: 1px solid #c9cbe0;
-  border-radius: 12px;
-  width: 100%;
-  height: 48px;
-  box-sizing: border-box;
-  font-size: 16px;
-  font-weight: 500;
-  min-width: 0;
-}
-.authGrid .fields input::placeholder {
-  color: #70718a;
-  font-size: 14px;
-}
-.authGrid .fields input:focus-visible {
-  outline: 3px solid #5748eb38;
-  border-color: var(--accent);
-  outline-offset: 0;
-}
-.authGrid .fields .secretBox[data-valid="true"] input {
-  border-color: #12815e;
-  background: #f4fff9;
-}
-.authGrid .fields .secretBox[data-valid="false"] input {
-  border-color: #bf3f53;
-  background: #fff7f9;
-}
 .signupFields .passwordRules {
   background: #f5f5fd;
   padding: 12px 14px;
@@ -320,9 +251,5 @@
   .fields.signupFields {
     grid-template-columns: minmax(0, 1fr);
     gap: 13px;
-  }
-  .signupFields > label:nth-child(n) {
-    grid-column: 1;
-    grid-row: auto;
   }
 }

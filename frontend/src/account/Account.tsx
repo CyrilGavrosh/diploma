@@ -1,3 +1,4 @@
+import { Field } from "../ui/Field";
 import { NewPassword, PasswordInput } from "./PasswordFields";
 import { useState, useEffect } from "react";
 import {
@@ -302,33 +303,28 @@ function Dashboard({ user }: { user: Applicant }) {
               }}
             >
               <small>Логин · {user.username}</small>
-              <label>
-                Имя
-                <input
-                  name="first_name"
-                  defaultValue={user.first_name}
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <label>
-                Фамилия
-                <input
-                  name="last_name"
-                  defaultValue={user.last_name}
-                  maxLength={150}
-                />
-              </label>
-              <label>
-                Электронная почта
-                <input
-                  type="email"
-                  name="email"
-                  key={user.email}
-                  defaultValue={user.email}
-                  required
-                />
-              </label>
+              <Field
+                label="Имя"
+                name="first_name"
+                defaultValue={user.first_name}
+                maxLength={100}
+                required
+              />
+              <Field
+                label="Фамилия"
+                name="last_name"
+                defaultValue={user.last_name}
+                maxLength={150}
+              />
+              <Field
+                label="Электронная почта"
+                type="email"
+                name="email"
+                key={user.email}
+                defaultValue={user.email}
+                required
+                placeholder="name@example.com"
+              />
               {user.verified ? (
                 <small>Почта подтверждена</small>
               ) : (
@@ -348,14 +344,12 @@ function Dashboard({ user }: { user: Applicant }) {
                   </button>
                 </>
               )}
-              <label>
-                Текущий пароль для смены почты
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  name="current_password"
-                />
-              </label>
+              <PasswordInput
+                optional
+                current
+                name="current_password"
+                label="Текущий пароль для смены почты"
+              />
               <fieldset>
                 <legend>Условия обучения · по желанию</legend>
                 <p>

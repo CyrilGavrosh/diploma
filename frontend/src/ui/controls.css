@@ -1,0 +1,291 @@
+:root {
+  --stroke: #b7bbd0;
+  --tint: #f1f0ff;
+  --ring: 0 0 0 4px #5246df20;
+  --danger: #af2446;
+  --motion:
+    background-color 0.16s, border-color 0.16s, box-shadow 0.16s, color 0.16s;
+}
+.contrast {
+  --stroke: currentColor;
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+  min-width: 0;
+}
+.control,
+.secret,
+.fields > label,
+.filters > label {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  min-width: 0;
+}
+.fields label,
+.filters label,
+legend {
+  font-size: 14px;
+  font-weight: 750;
+}
+.signupFields :is(.field-first_name, .field-username) {
+  grid-column: auto;
+}
+.inputShell,
+.fields textarea,
+.filters select,
+.hero form label,
+fieldset label {
+  background: white;
+  border: 1px solid var(--stroke);
+  border-radius: 13px;
+  transition: var(--motion);
+  min-width: 0;
+}
+.inputShell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 0 14px;
+  color: var(--muted);
+}
+.inputShell svg,
+.fieldError svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.inputShell input,
+.fields textarea,
+.filters select,
+.hero form :is(input, select) {
+  font:
+    500 16px/1.5 "Manrope Variable",
+    sans-serif;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+.inputShell input {
+  flex: 1;
+  padding: 0 8px 0 0;
+  height: 48px;
+}
+.inputShell button {
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.fields textarea,
+.filters select {
+  padding: 12px 14px;
+  resize: vertical;
+}
+.fields textarea {
+  min-height: 110px;
+}
+::placeholder {
+  color: #70748b;
+  opacity: 1;
+}
+.fields fieldset,
+.filters fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+fieldset label {
+  cursor: pointer;
+  min-height: 46px;
+  padding: 10px 12px;
+}
+.fields fieldset label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+fieldset input[type="checkbox"] {
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+fieldset label:has(:checked),
+.hero button[aria-expanded="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.fields .consent {
+  margin-top: 18px;
+}
+.fields .primary,
+.filters .primary {
+  padding: 13px 18px;
+  min-height: 50px;
+}
+.hero form label {
+  height: 52px;
+  padding: 0 13px;
+  border-color: transparent;
+  background: #f6f7fc;
+}
+.hero form :is(input, select) {
+  height: 100%;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  margin-top: 14px;
+  padding: clamp(16px, 3vw, 32px);
+  gap: 18px;
+  box-shadow: 0 8px 30px #29277409;
+}
+.filterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.filterHeader h3 {
+  margin: 0;
+}
+.filterHeader button {
+  color: var(--accent);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+}
+.filters .primary {
+  justify-self: end;
+}
+button,
+a {
+  transition: var(--motion);
+}
+button:disabled,
+.fields .primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :is(
+    .inputShell,
+    .fields textarea,
+    .filters select,
+    .hero form label,
+    fieldset label
+  ):hover {
+    border-color: #837bdc;
+  }
+  button:enabled:hover,
+  nav a:hover {
+    background-color: var(--tint);
+    color: var(--accent);
+  }
+  :is(
+      .primary,
+      .welcome button,
+      .bar .actions .accountLink,
+      .actions button[aria-pressed="true"]
+    ):enabled:hover {
+    background-color: #4034c4;
+    color: white;
+    box-shadow: 0 4px 12px #4034c426;
+  }
+  .authSwitch a:hover,
+  .backAuth:hover,
+  .more:hover {
+    color: #3426b9;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+button:enabled:active {
+  box-shadow: inset 0 0 0 100px #191a3e17;
+}
+:is(button, a, select, textarea, input):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.inputShell:focus-within,
+.hero form label:focus-within,
+.filters select:focus,
+.fields textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  background: white;
+  outline: none;
+}
+.inputShell:focus-within > svg,
+.hero form label:focus-within svg {
+  color: var(--accent);
+}
+.inputShell input:focus,
+.hero form label :is(input, select):focus {
+  outline: none;
+}
+.fields .inputShell[data-valid="true"] {
+  border-color: #19835f;
+}
+.fields .inputShell:has([aria-invalid="true"]),
+.fields textarea:user-invalid {
+  border-color: var(--danger);
+  --ring: 0 0 0 4px #af244618;
+}
+.fields .fieldError[role="alert"] {
+  display: flex;
+  gap: 6px;
+  align-items: start;
+  padding: 0;
+  background: none;
+  color: var(--danger);
+  font-size: 13px;
+}
+.fields .fieldError svg {
+  width: 16px;
+}
+@media (max-width: 520px) {
+  .fields .passwordRules {
+    grid-template-columns: 1fr;
+  }
+  .filters .primary {
+    justify-self: stretch;
+  }
+  .hero form button {
+    padding: 12px 5px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.authDialog .switchAuth {
+  margin: 10px auto 0;
+  color: var(--accent);
+}
+.contrast .inputShell:focus-within,
+.contrast .hero form label:focus-within,
+.contrast .fields textarea:focus,
+.contrast .filters select:focus {
+  outline: 4px solid #b43500;
+}

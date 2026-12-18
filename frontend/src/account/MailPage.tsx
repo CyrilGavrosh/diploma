@@ -1,3 +1,4 @@
+import { Field } from "../ui/Field";
 import { useEffect, useState } from "react";
 import { ArrowLeft, MailCheck, KeyRound } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
@@ -108,16 +109,15 @@ export default function MailPage() {
                         label="Пароль от «Шанса»"
                       />
                     ) : (
-                      <label>
-                        Электронная почта
-                        <input
-                          type="email"
-                          name="email"
-                          required
-                          autoComplete="email"
-                          maxLength={254}
-                        />
-                      </label>
+                      <Field
+                        label="Электронная почта"
+                        type="email"
+                        name="email"
+                        required
+                        autoComplete="email"
+                        maxLength={254}
+                        placeholder="name@example.com"
+                      />
                     )}
                     <button className="primary" disabled={busy || !ready}>
                       {verify ? "Подтвердить почту" : "Отправить ссылку"}
