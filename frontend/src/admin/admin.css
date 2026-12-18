@@ -34,25 +34,25 @@
   justify-content: start;
   padding: 19px;
   text-align: left;
-  background: #f6f6fe;
+  background: var(--soft, #f6f6fe);
   gap: 6px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .adminMetrics button:nth-child(3n + 2) {
-  background: #edf9f6;
+  background: var(--soft, #edf9f6);
 }
 .adminMetrics button:nth-child(3n) {
-  background: #fff5e7;
+  background: var(--soft, #fff5e7);
 }
 .adminMetrics svg {
   color: var(--accent);
 }
 .adminMetrics button:nth-child(3n + 2) svg {
-  color: #087957;
+  color: var(--positive, #087957);
 }
 .adminMetrics button:nth-child(3n) svg {
-  color: #9e5400;
+  color: var(--foreground, #9e5400);
 }
 .adminMetrics button svg + svg {
   position: absolute;
@@ -61,7 +61,7 @@
   width: 18px;
 }
 .adminMetrics strong {
-  font-size: 32px;
+  font-size: 2rem;
   line-height: 1.2;
 }
 .adminMetrics button:hover {
@@ -80,7 +80,7 @@
 }
 .adminLegend,
 .adminPlot {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .adminLegend span:before {
@@ -122,11 +122,11 @@
 }
 .adminLegend span:nth-child(3):before,
 .adminPlot span:nth-child(3) {
-  background: #ed9d31;
+  background: var(--soft, #ed9d31);
 }
 .typeBar {
   margin: 14px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .typeBar strong {
   float: right;
@@ -147,7 +147,7 @@
 }
 .adminTabs button {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 9px 11px;
 }
 .adminTabs button[aria-pressed="true"],
@@ -175,7 +175,7 @@
   text-align: left;
   border-top: 1px solid var(--line);
   border-radius: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .adminRow div {
   flex: 1;
@@ -186,7 +186,7 @@
   color: var(--accent);
   border-radius: 10px;
   padding: 5px 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   max-width: 45%;
 }
 .adminRow small {
@@ -202,7 +202,7 @@
   max-height: 300px;
 }
 .adminPage .remove {
-  color: #a32240;
+  color: var(--negative, #a32240);
 }
 .exportLink {
   padding: 12px;
@@ -212,14 +212,14 @@
 }
 .sheet {
   max-width: 100%;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .sheet td,
 .sheet th {
   min-width: 120px;
   padding: 10px;
   text-align: left;
-  background: #f8f8ff;
+  background: var(--soft, #f8f8ff);
 }
 .sheet th {
   position: sticky;
@@ -237,23 +237,23 @@
 @media (max-width: 580px) {
   .adminPage .dashboard aside button {
     padding: 9px 5px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .adminPage .welcome h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .adminMetrics {
     gap: 8px;
   }
   .adminMetrics button {
     padding: 12px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .adminCharts > div {
     padding: 10px;
   }
   .adminPlot {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .adminRow {
     display: grid;
@@ -289,8 +289,8 @@
   justify-content: space-between;
 }
 .accessCard button {
-  font-size: 14px;
-  background: #f5f5ff;
+  font-size: 0.875rem;
+  background: var(--soft, #f5f5ff);
   padding: 10px 12px;
 }
 .accessCard button svg {
@@ -300,14 +300,14 @@
 .adminPage [data-access] {
   border-radius: 12px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--accent);
   background: var(--tint);
 }
 .adminPage [data-access="Активен"] {
-  background: #e5f8ee;
-  color: #066643;
+  background: var(--positive-bg, #e5f8ee);
+  color: var(--positive, #066643);
 }
 .adminPage
   :is(
@@ -315,8 +315,8 @@
     [data-access="Приглашение отозвано"],
     .accessCard button.remove
   ) {
-  background: #fff0f2;
-  color: #a32240;
+  background: var(--negative-bg, #fff0f2);
+  color: var(--negative, #a32240);
 }
 .adminPage .accessCard button:hover {
   box-shadow: inset 0 0 0 1px currentColor;

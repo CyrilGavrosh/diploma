@@ -14,9 +14,9 @@
 .modRow b {
   padding: 7px 12px;
   border-radius: 20px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--accent);
-  background: white;
+  background: var(--surface, white);
 }
 .modStats span {
   background: #ffffff73;
@@ -56,7 +56,7 @@
 .emptyArt > div {
   display: grid;
   place-items: center;
-  background: white;
+  background: var(--surface, white);
   border-radius: 16px;
   width: 62px;
   height: 74px;
@@ -78,7 +78,7 @@
   display: grid;
   place-items: center;
   background: #087957;
-  color: white;
+  color: var(--on-accent, white);
   width: 38px;
   height: 38px;
   border: 3px solid white;
@@ -89,7 +89,7 @@
 }
 .moderation .panel .modEmpty h3 {
   margin: 0;
-  font-size: clamp(20px, 2vw, 24px);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
   letter-spacing: -0.03em;
 }
 .modEmpty p {
@@ -104,7 +104,7 @@
   width: 18px;
 }
 .modEmpty button:enabled:hover {
-  background: #e2dfff;
+  background: var(--soft, #e2dfff);
 }
 @media (max-width: 580px) {
   .moderation .dashboard aside {
@@ -135,7 +135,7 @@
 }
 .modRow b {
   background: var(--tint);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .modRow small,
 .modInfo small {
@@ -143,10 +143,10 @@
   font-weight: 550;
 }
 .modInfo {
-  background: #f5f5ff;
+  background: var(--soft, #f5f5ff);
   border-radius: 14px;
   padding: 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin: 18px 0;
 }
 .modInfo a {
@@ -165,13 +165,13 @@
   width: 100%;
   max-height: 420px;
   object-fit: contain;
-  background: #f7f7fc;
+  background: var(--soft, #f7f7fc);
   border-radius: 16px;
   margin: 12px auto;
 }
 .diff {
   margin: 16px 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .diff > div {
   display: grid;
@@ -180,7 +180,7 @@
   margin-top: 8px;
 }
 .diff > div > div {
-  background: #f6f7fb;
+  background: var(--soft, #f6f7fb);
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -191,11 +191,11 @@
   margin-bottom: 8px;
 }
 .diff [data-changed="true"] > div:last-child {
-  background: #edfaf5;
+  background: var(--positive-bg, #edfaf5);
   border-color: #bdeada;
 }
 .diff [data-changed="true"] > div:last-child small {
-  color: #086547;
+  color: var(--positive, #086547);
 }
 .modDecision {
   border-top: 1px solid var(--line);
@@ -209,16 +209,16 @@
   box-shadow: inset 0 0 0 2px currentColor;
 }
 .moderation [data-state="approved"] {
-  color: #056347;
-  background: #e6f8ef;
+  color: var(--positive, #056347);
+  background: var(--positive-bg, #e6f8ef);
 }
 .moderation [data-state="revision"] {
-  color: #854508;
-  background: #fff3dd;
+  color: var(--foreground, #854508);
+  background: var(--soft, #fff3dd);
 }
 .moderation [data-state="rejected"] {
-  color: #a32240;
-  background: #fff0f2;
+  color: var(--negative, #a32240);
+  background: var(--negative-bg, #fff0f2);
 }
 .modDecision button:enabled:hover {
   box-shadow: inset 0 0 0 2px currentColor;
@@ -251,7 +251,7 @@
   }
   .modStats strong,
   .modStats span {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 6px 9px;
   }
   .moderation .officeTitle {

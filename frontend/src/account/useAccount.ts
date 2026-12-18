@@ -1,3 +1,4 @@
+import type { Display } from "../ui/display";
 import { useEffect, useRef, useState } from "react";
 export type Applicant = {
   role: "applicant" | "representative" | "admin" | "moderator";
@@ -14,7 +15,7 @@ export type Applicant = {
   last_name: string;
   email: string;
   verified: boolean;
-  contrast: boolean;
+  display: Display;
   favorites: number[];
   needs: string[];
   comments: {

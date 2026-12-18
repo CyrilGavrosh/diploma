@@ -15,10 +15,10 @@
   margin-top: 16px;
   border-radius: 16px;
   padding: 14px;
-  background: #f6f6fe;
+  background: var(--soft, #f6f6fe);
 }
 .officePick button {
-  background: white;
+  background: var(--surface, white);
   color: var(--accent);
   flex: none;
 }
@@ -31,10 +31,10 @@
   padding: 11px 14px;
   border: 1px solid var(--stroke);
   border-radius: 13px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   transition: var(--motion);
-  background: white;
+  background: var(--surface, white);
   appearance: auto;
 }
 .office select:hover,
@@ -62,23 +62,23 @@
 }
 .office summary span {
   display: inline-block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   padding: 4px 10px;
   color: var(--accent);
-  background: white;
+  background: var(--surface, white);
   border-radius: 20px;
   margin: 4px;
 }
 .officeMessage {
   padding: 14px;
-  background: white;
+  background: var(--surface, white);
   border-radius: 12px;
   margin: 10px 0;
   white-space: pre-wrap;
 }
 .office [role="alert"] {
   padding: 14px;
-  background: #fff0ee;
+  background: var(--negative-bg, #fff0ee);
   color: var(--danger);
   border-radius: 12px;
 }
@@ -102,7 +102,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .office .dashboard aside button {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 9px 4px;
     min-width: 0;
   }

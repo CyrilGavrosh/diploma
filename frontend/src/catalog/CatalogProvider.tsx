@@ -33,18 +33,7 @@ function useCatalogState() {
     window.scrollTo(0, 0);
   }
   const account = useAccount(ask);
-  const { favs, user } = account;
-  const [guestContrast, setGuest] = useState(
-    localStorage.chanceContrast === "true",
-  );
-  const contrast = user?.contrast ?? guestContrast;
-  const access = (value: boolean) => {
-    if (user) void account.send("contrast", { value: value ? "yes" : "no" });
-    else {
-      setGuest(value);
-      localStorage.chanceContrast = String(value);
-    }
-  };
+  const { favs } = account;
   const cabinet = () => {
     nav(false);
     if (page <= -2) history.replaceState({}, "", "/account");
@@ -102,10 +91,6 @@ function useCatalogState() {
       .then(set)
       .catch(() => fail(true));
   }, [revision]);
-  useEffect(() => {
-    document.body.classList.toggle("contrast", contrast);
-  }, [contrast]);
-
   const rows = useMemo(
     () =>
       data?.items.filter(
@@ -180,8 +165,6 @@ function useCatalogState() {
     ...account,
     refreshCatalog: () => updateCatalog((n) => n + 1),
     cabinet,
-    contrast,
-    access,
     page,
     selected,
     open,

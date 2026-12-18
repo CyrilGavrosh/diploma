@@ -11,16 +11,16 @@ body {
   margin: 0;
   color: var(--ink);
   font:
-    500 16px/1.5 "Manrope Variable",
+    500 1rem/1.5 "Manrope Variable",
     sans-serif;
-  background: #fafbff;
+  background: var(--canvas, #fafbff);
 }
 .wrap {
   width: min(90%, 1240px);
   margin: auto;
 }
 header {
-  background: white;
+  background: var(--surface, white);
   border-bottom: 1px solid var(--line);
   margin-bottom: 28px;
   position: relative;
@@ -54,7 +54,7 @@ label,
 .brand {
   text-decoration: none;
   letter-spacing: -1.4px;
-  font-size: 29px;
+  font-size: 1.8125rem;
   font-weight: 850;
   color: var(--ink);
 }
@@ -66,7 +66,7 @@ i {
   width: 46px;
   height: 46px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent, white);
 }
 svg {
   width: 20px;
@@ -94,7 +94,7 @@ button {
   justify-content: center;
   padding: 11px 15px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -105,11 +105,11 @@ button {
 
 .actions button,
 .tabs {
-  background: #f3f4fa;
+  background: var(--soft, #f3f4fa);
 }
 .actions button[aria-pressed="true"],
 .primary {
-  color: white;
+  color: var(--on-accent, white);
   background: var(--accent);
 }
 
@@ -143,7 +143,7 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(46px, 5vw, 74px);
+  font-size: clamp(2.875rem, 5vw, 4.625rem);
   line-height: 1.04;
   letter-spacing: -0.055em;
   font-weight: 850;
@@ -153,14 +153,14 @@ em {
   color: var(--accent);
 }
 .intro p {
-  font-size: 18px;
+  font-size: 1.125rem;
   max-width: min(49%, 490px);
   margin: 20px 0 32px;
-  color: #434463;
+  color: var(--foreground, #434463);
 }
 .hero form {
   padding: 10px;
-  background: white;
+  background: var(--surface, white);
   border-radius: 19px;
   box-shadow: 0 10px 24px #3835801c;
 }
@@ -193,7 +193,7 @@ select {
 }
 .primary {
   padding: 16px 42px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .filters {
   flex-wrap: wrap;
@@ -215,15 +215,15 @@ input[type="checkbox"] {
   margin-bottom: 22px;
 }
 h2 {
-  font-size: clamp(23px, 2.4vw, 34px);
+  font-size: clamp(1.4375rem, 2.4vw, 2.125rem);
   letter-spacing: -0.04em;
 }
 h2 small {
   color: var(--accent);
-  font-size: 17px;
+  font-size: 1.0625rem;
   vertical-align: middle;
   display: inline-block;
-  background: #ebeaff;
+  background: var(--soft, #ebeaff);
   padding: 3px 11px;
   border-radius: 12px;
 }
@@ -238,7 +238,7 @@ h2 small {
   color: var(--muted);
 }
 .tabs [aria-pressed="true"] {
-  background: white;
+  background: var(--surface, white);
   color: var(--accent);
   box-shadow: 0 2px 6px #191a3e14;
 }
@@ -250,7 +250,7 @@ h2 small {
 article,
 .empty,
 dialog {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
@@ -267,20 +267,20 @@ article:hover {
 .icon {
   width: 54px;
   height: 54px;
-  background: #ffe9d6;
-  color: #ae4d11;
+  background: var(--soft, #ffe9d6);
+  color: var(--foreground, #ae4d11);
 }
 .c1 {
-  background: #eae7ff;
-  color: #594dd8;
+  background: var(--soft, #eae7ff);
+  color: var(--foreground, #594dd8);
 }
 .c2 {
-  background: #d9f6ec;
-  color: #107463;
+  background: var(--soft, #d9f6ec);
+  color: var(--positive, #107463);
 }
 h3 button,
 h3 {
-  font-size: 19px;
+  font-size: 1.1875rem;
   letter-spacing: -0.03em;
   padding: 0;
   text-align: left;
@@ -289,7 +289,7 @@ h3 {
 .sub,
 .note,
 .tags small {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .sub svg,
@@ -305,7 +305,7 @@ h3 {
   padding: 9px;
 }
 .heart[aria-pressed="true"] {
-  color: #ce295d;
+  color: var(--negative, #ce295d);
 }
 article p {
   margin: 22px 0 12px;
@@ -324,9 +324,9 @@ article p {
   gap: 4px;
   padding: 5px 9px;
   border-radius: 9px;
-  color: #11634f;
-  background: #e6f8f2;
-  font-size: 13px;
+  color: var(--foreground, #11634f);
+  background: var(--positive-bg, #e6f8f2);
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .more {
@@ -372,7 +372,7 @@ dialog::backdrop {
   place-items: center;
   width: 34px;
   height: 34px;
-  color: white;
+  color: var(--on-accent, white);
   background: var(--accent);
   border: 3px solid white;
   border-radius: 50%;
@@ -381,20 +381,6 @@ dialog::backdrop {
 :focus-visible {
   outline: 3px solid #aa4300;
   outline-offset: 3px;
-}
-.contrast {
-  --ink: black;
-  --muted: black;
-  --accent: #131187;
-  --line: black;
-  background: white;
-}
-.contrast button,
-.contrast label {
-  outline: 1px solid;
-}
-.contrast :focus-visible {
-  outline: 4px solid #b43500;
 }
 @media (max-width: 1100px) {
   .cards {
@@ -420,7 +406,7 @@ dialog::backdrop {
     top: 100%;
     left: 0;
     right: 0;
-    background: white;
+    background: var(--surface, white);
     padding: 16px;
   }
   .mobile {
@@ -459,7 +445,7 @@ dialog::backdrop {
     min-height: 68px;
   }
   .brand {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .brand i {
     width: 38px;
@@ -483,11 +469,11 @@ dialog::backdrop {
     border-radius: 22px;
   }
   h1 {
-    font-size: clamp(34px, 10vw, 50px);
+    font-size: clamp(2.125rem, 10vw, 3.125rem);
   }
   .intro p {
     max-width: none;
-    font-size: 15px;
+    font-size: 0.9375rem;
     margin: 12px 0 145px;
   }
   .art {
@@ -497,7 +483,7 @@ dialog::backdrop {
   }
   .hero form {
     gap: 6px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .hero form label {
     grid-column: span 2;
@@ -524,13 +510,13 @@ dialog::backdrop {
     padding-top: 26px;
   }
   h3 button {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 .cluster b {
   outline: 7px solid #5548e43b;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .map .leaflet-control-zoom a {
-  color: #191a3e;
+  color: var(--foreground, #191a3e);
 }

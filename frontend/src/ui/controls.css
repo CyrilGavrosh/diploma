@@ -6,9 +6,7 @@
   --motion:
     background-color 0.16s, border-color 0.16s, box-shadow 0.16s, color 0.16s;
 }
-.contrast {
-  --stroke: currentColor;
-}
+
 .fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -28,7 +26,7 @@
 .fields label,
 .filters label,
 legend {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .signupFields :is(.field-first_name, .field-username) {
@@ -39,7 +37,7 @@ legend {
 .filters select,
 .hero form label,
 fieldset label {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--stroke);
   border-radius: 13px;
   transition: var(--motion);
@@ -63,7 +61,7 @@ fieldset label {
 .filters select,
 .hero form :is(input, select) {
   font:
-    500 16px/1.5 "Manrope Variable",
+    500 1rem/1.5 "Manrope Variable",
     sans-serif;
   color: var(--ink);
   width: 100%;
@@ -91,7 +89,7 @@ fieldset label {
   min-height: 110px;
 }
 ::placeholder {
-  color: #70748b;
+  color: var(--foreground, #70748b);
   opacity: 1;
 }
 .fields fieldset,
@@ -137,7 +135,7 @@ fieldset label:has(:checked),
   height: 52px;
   padding: 0 13px;
   border-color: transparent;
-  background: #f6f7fc;
+  background: var(--soft, #f6f7fc);
 }
 .hero form :is(input, select) {
   height: 100%;
@@ -145,7 +143,7 @@ fieldset label:has(:checked),
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 20px;
   margin-top: 14px;
@@ -204,13 +202,13 @@ button:disabled,
       .actions button[aria-pressed="true"]
     ):enabled:hover {
     background-color: #4034c4;
-    color: white;
+    color: var(--on-accent, white);
     box-shadow: 0 4px 12px #4034c426;
   }
   .authSwitch a:hover,
   .backAuth:hover,
   .more:hover {
-    color: #3426b9;
+    color: var(--foreground, #3426b9);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -228,7 +226,7 @@ button:enabled:active {
 .fields textarea:focus {
   border-color: var(--accent);
   box-shadow: var(--ring);
-  background: white;
+  background: var(--surface, white);
   outline: none;
 }
 .inputShell:focus-within > svg,
@@ -254,7 +252,7 @@ button:enabled:active {
   padding: 0;
   background: none;
   color: var(--danger);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .fields .fieldError svg {
   width: 16px;
@@ -282,10 +280,4 @@ button:enabled:active {
 .authDialog .switchAuth {
   margin: 10px auto 0;
   color: var(--accent);
-}
-.contrast .inputShell:focus-within,
-.contrast .hero form label:focus-within,
-.contrast .fields textarea:focus,
-.contrast .filters select:focus {
-  outline: 4px solid #b43500;
 }

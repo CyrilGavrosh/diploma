@@ -3,7 +3,7 @@
 }
 .credit,
 .profile figcaption {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   margin: -9px 0 12px;
 }
@@ -31,7 +31,7 @@
   padding: 3.6%;
 }
 .profile h1 {
-  font-size: clamp(36px, 4.6vw, 65px);
+  font-size: clamp(2.25rem, 4.6vw, 4.0625rem);
   margin: 14px 0;
 }
 .profile h3 {
@@ -39,7 +39,7 @@
 }
 .profile p {
   margin: 12px 0;
-  color: #50516b;
+  color: var(--foreground, #50516b);
   line-height: 1.65;
 }
 .profile .place,
@@ -56,7 +56,7 @@
   gap: 8px;
 }
 .profile .place {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--accent);
 }
@@ -65,7 +65,7 @@
   margin-top: 22px;
 }
 .profile .tools a.primary {
-  color: white;
+  color: var(--on-accent, white);
   padding: 13px 18px;
   border-radius: 12px;
   text-decoration: none;
@@ -73,7 +73,7 @@
 .tools button,
 .gallery button,
 .lightbox button {
-  background: white;
+  background: var(--surface, white);
 }
 .tools [aria-pressed="true"] {
   color: var(--accent);
@@ -91,7 +91,7 @@
   overflow: hidden;
   border-radius: 20px;
   aspect-ratio: 1.43;
-  background: #c4c0ff;
+  background: var(--soft, #c4c0ff);
 }
 .gallery img,
 .gallery svg.campus {
@@ -108,8 +108,8 @@
   background: #191a3ee8;
   padding: 5px;
   border-radius: 26px;
-  color: white;
-  font-size: 14px;
+  color: var(--on-accent, white);
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 .slider button,
@@ -149,7 +149,7 @@
 .anchors a:hover,
 .tools button:hover,
 .slider button:hover {
-  background: #e5e3ff;
+  background: var(--soft, #e5e3ff);
 }
 .profile > section[id] {
   padding: 38px 0 10px;
@@ -168,12 +168,12 @@
 .campusLayout button {
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface, white);
   padding: 23px;
 }
 .courses > div > svg {
   color: var(--accent);
-  background: #eeedff;
+  background: var(--soft, #eeedff);
   width: 44px;
   height: 44px;
   padding: 9px;
@@ -185,17 +185,17 @@
   display: block;
   color: var(--accent);
   margin-top: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .courses p,
 .accessGrid p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin-bottom: 0;
 }
 .source,
 .accessGrid a {
   width: fit-content;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .campusLayout {
   grid-template-columns: 2fr 3fr;
@@ -211,7 +211,7 @@
   gap: 15px;
 }
 .campusLayout button b {
-  background: #eeedff;
+  background: var(--soft, #eeedff);
   color: var(--accent);
   padding: 8px;
   border-radius: 12px;
@@ -219,22 +219,22 @@
   text-align: center;
 }
 .campusLayout button[aria-pressed="true"] {
-  background: #eeedff;
+  background: var(--soft, #eeedff);
   border-color: var(--accent);
 }
 .campusLayout button[aria-pressed="true"] b {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent, white);
 }
 .campusLayout small {
   display: block;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 4px;
 }
 .campusLayout > div:first-child a {
   margin: 16px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .accessGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -244,16 +244,16 @@
   padding: 5px 10px;
   border-radius: 10px;
   margin-top: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .positive {
-  background: #dff7ed;
-  color: #085949;
+  background: var(--positive-bg, #dff7ed);
+  color: var(--positive, #085949);
 }
 .uncertain {
-  background: #f1f2f8;
-  color: #494b66;
+  background: var(--soft, #f1f2f8);
+  color: var(--foreground, #494b66);
 }
 .accessGrid a {
   margin-top: 16px;
@@ -261,9 +261,6 @@
 .accessGrid svg {
   width: 16px;
   height: 16px;
-}
-.contrast .profile p {
-  color: black;
 }
 @media (max-width: 1000px) {
   .profileHero {
@@ -291,15 +288,15 @@
     aspect-ratio: 1.6;
   }
   .profile h1 {
-    font-size: 40px;
+    font-size: 2.5rem;
   }
   .profile h3 {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .anchors {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    font-size: 14px;
+    font-size: 0.875rem;
     gap: 2px;
   }
   .anchors a {
@@ -307,7 +304,7 @@
   }
   .tools a,
   .tools button {
-    font-size: 14px;
+    font-size: 0.875rem;
     flex-grow: 1;
     justify-content: center;
   }

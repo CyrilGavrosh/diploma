@@ -14,16 +14,16 @@ footer {
   margin-bottom: 24px;
 }
 .quick button {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 10px 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   gap: 7px;
 }
 .quick button[aria-pressed="true"] {
   background: var(--ink);
-  color: white;
+  color: var(--on-accent, white);
 }
 .quick svg,
 .location svg,
@@ -42,7 +42,7 @@ footer {
   min-height: 62px;
   padding: 12px;
   align-items: flex-start;
-  background: #eeedff;
+  background: var(--soft, #eeedff);
 }
 .campus {
   position: absolute;
@@ -56,28 +56,28 @@ footer {
 .location,
 .cover .heart {
   position: relative;
-  background: white;
+  background: var(--surface, white);
   border-radius: 22px;
   padding: 7px 12px;
   gap: 5px;
   font-weight: 750;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .cover .heart {
   padding: 9px;
   border: none;
 }
 .school h3 button {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 .school p {
   gap: 8px;
   margin: 9px 0 15px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .school .tags small {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .school .tags div {
   margin: 0 0 6px;
@@ -91,7 +91,7 @@ footer {
 .cardActions button,
 .guide button {
   padding: 12px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--accent);
   gap: 5px;
 }
@@ -112,7 +112,7 @@ button:disabled {
   transform: translateX(-50%);
   z-index: 10;
   background: #1a1b40;
-  color: white;
+  color: var(--on-accent, white);
   border-radius: 20px;
   box-shadow: 0 8px 28px #11134a33;
   padding: 10px 12px 10px 20px;
@@ -121,7 +121,7 @@ button:disabled {
   max-width: 98vw;
 }
 .compare button:first-of-type {
-  background: white;
+  background: var(--surface, white);
   color: var(--accent);
 }
 .comparison {
@@ -142,7 +142,7 @@ td {
   border-bottom: 1px solid var(--line);
 }
 thead {
-  background: #eeedff;
+  background: var(--soft, #eeedff);
 }
 th small {
   display: block;
@@ -150,11 +150,11 @@ th small {
   font-weight: 500;
 }
 td[data-yes="true"] {
-  color: #026149;
+  color: var(--positive, #026149);
   font-weight: 800;
 }
 .guide {
-  background: #eeedff;
+  background: var(--soft, #eeedff);
   padding: 32px 4%;
   border-radius: 26px;
 }
@@ -176,8 +176,8 @@ td[data-yes="true"] {
   height: 28px;
 }
 .guide p {
-  font-size: 15px;
-  color: #444463;
+  font-size: 0.9375rem;
+  color: var(--foreground, #444463);
 }
 .guide button {
   margin-top: auto;
@@ -187,7 +187,7 @@ footer {
   padding: 32px 0 90px;
 }
 footer .brand {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 #results {
   padding-bottom: 36px;
@@ -211,20 +211,20 @@ footer .brand {
   }
   .quick button {
     padding: 8px 11px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .quick svg {
     width: 15px;
   }
   .compare {
-    font-size: 13px;
+    font-size: 0.8125rem;
     gap: 6px;
     padding: 8px;
   }
   .compare button,
   footer button {
     padding: 9px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .guide {
     padding: 24px;

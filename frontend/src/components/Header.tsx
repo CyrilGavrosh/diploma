@@ -1,8 +1,8 @@
+import DisplayPanel from "../ui/DisplayPanel";
 import {
   GraduationCap,
   Heart,
   Menu,
-  Eye,
   UserRound,
   ShieldCheck,
 } from "lucide-react";
@@ -21,15 +21,38 @@ export default function Header() {
     go,
     open,
     nav,
-    contrast,
-    access,
     saved,
     favs,
   } = useCatalog();
 
   return (
     <>
-      <header id="top">
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.querySelector("main");
+          if (main) {
+            main.tabIndex = -1;
+            main.focus();
+            main.scrollIntoView();
+          }
+        }}
+      >
+        К основному содержимому
+      </a>
+      <header
+        id="top"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && menu) {
+            nav(false);
+            e.currentTarget
+              .querySelector<HTMLButtonElement>(".mobile")
+              ?.focus();
+          }
+        }}
+      >
         <div className="wrap bar">
           <a className="brand" href="/" aria-label="Шанс, главная">
             <i>
@@ -37,7 +60,11 @@ export default function Header() {
             </i>
             Шанс
           </a>
-          <nav className={menu ? "visible" : ""}>
+          <nav
+            id="site-nav"
+            aria-label="Основная навигация"
+            className={menu ? "visible" : ""}
+          >
             <button
               onClick={() => {
                 only(false);
@@ -76,14 +103,7 @@ export default function Header() {
             </button>
           </nav>
           <div className="actions">
-            <button
-              aria-label="Повышенная контрастность"
-              title="Повышенная контрастность"
-              aria-pressed={contrast}
-              onClick={() => access(!contrast)}
-            >
-              <Eye />
-            </button>
+            <DisplayPanel />
             {canApply && (
               <button
                 aria-label="Избранное"
@@ -134,7 +154,16 @@ export default function Header() {
               className="mobile"
               aria-label="Меню"
               aria-expanded={menu}
-              onClick={() => nav(!menu)}
+              aria-controls="site-nav"
+              onClick={() => {
+                nav(!menu);
+                if (!menu)
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLButtonElement>("#site-nav button")
+                      ?.focus(),
+                  );
+              }}
             >
               <Menu />
             </button>

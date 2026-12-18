@@ -10,7 +10,7 @@
   grid-template-columns: 1fr 1.12fr;
   max-width: 1070px;
   margin: auto;
-  background: white;
+  background: var(--surface, white);
   border-radius: 28px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -25,7 +25,7 @@
 .authGrid aside h2 {
   margin-top: 24px;
   line-height: 1.12;
-  font-size: clamp(34px, 3.4vw, 47px);
+  font-size: clamp(2.125rem, 3.4vw, 2.9375rem);
 }
 .authGrid section {
   padding: 38px 9%;
@@ -33,17 +33,17 @@
   min-width: 0;
 }
 .authGrid h1 {
-  font-size: clamp(30px, 3vw, 40px);
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
   letter-spacing: -0.04em;
 }
 .authGrid p {
-  color: #51536c;
+  color: var(--foreground, #51536c);
   margin: 12px 0 18px;
 }
 .authSwitch {
   text-align: center;
   margin-top: 22px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .authSwitch a {
   font-weight: 750;
@@ -57,7 +57,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .passwordRules li {
@@ -70,21 +70,21 @@
   height: 17px;
 }
 .fields [data-valid="true"] {
-  color: #056347;
+  color: var(--positive, #056347);
 }
 .fields [data-valid="false"] {
-  color: #a52540;
+  color: var(--negative, #a52540);
 }
 .fields .match {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .match:empty {
   display: none;
 }
 .fields .primary:disabled {
-  background: #e2e3ed;
-  color: #52536b;
+  background: var(--soft, #e2e3ed);
+  color: var(--foreground, #52536b);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -109,7 +109,7 @@
   }
   .authGrid aside h2 {
     margin: 0;
-    font-size: 25px;
+    font-size: 1.5625rem;
     max-width: 60%;
   }
   .authGrid aside i,
@@ -133,7 +133,7 @@
       cover;
   }
   .authGrid aside h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .fields .primary {
     padding: 14px 8px;
@@ -156,7 +156,7 @@
 }
 .mailLinks {
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 20px;
 }
 .mailBack {
@@ -165,17 +165,17 @@
 }
 .authGrid section .mailLogin {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent, white);
   justify-content: center;
   text-decoration: none;
   padding: 14px;
   border-radius: 12px;
 }
 .mailInfo {
-  background: #eeedff;
+  background: var(--soft, #eeedff);
   padding: 14px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .authGrid.registration {
   grid-template-columns: 0.87fr 1.13fr;
@@ -187,16 +187,16 @@
 }
 .registration aside {
   padding: 48px 10% 230px;
-  background-color: #dedcff;
+  background-color: var(--soft, #dedcff);
 }
 .registration aside h2 {
-  font-size: clamp(34px, 3vw, 42px);
+  font-size: clamp(2.125rem, 3vw, 2.625rem);
 }
 .registration section h1 {
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 .registration section p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin: 10px 0 18px;
 }
 .fields.signupFields {
@@ -210,10 +210,10 @@
   min-width: 0;
 }
 .signupFields .passwordRules {
-  background: #f5f5fd;
+  background: var(--soft, #f5f5fd);
   padding: 12px 14px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   gap: 7px;
   margin-top: -5px;
 }
@@ -232,7 +232,7 @@
     padding: 20px 24px;
   }
   .registration aside h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .registration section {
     padding: 24px;
@@ -243,10 +243,10 @@
     padding: 20px;
   }
   .registration aside h2 {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .registration section h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .fields.signupFields {
     grid-template-columns: minmax(0, 1fr);

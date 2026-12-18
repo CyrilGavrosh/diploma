@@ -18,14 +18,32 @@ export default function CampusMap({
   onBuilding?: (id: number) => void;
   open: (id: number) => void;
 }) {
+  const [motion, setMotion] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () =>
+      setMotion(
+        !media.matches && !document.documentElement.hasAttribute("data-still"),
+      );
+    update();
+    media.addEventListener("change", update);
+    window.addEventListener("chance-motion", update);
+    return () => {
+      media.removeEventListener("change", update);
+      window.removeEventListener("chance-motion", update);
+    };
+  }, []);
   const ref = useRef<HTMLDivElement>(null);
   const [failed, fail] = useState(false);
   const [missing, count] = useState(0);
   useEffect(() => {
-    const map = L.map(ref.current!, { scrollWheelZoom: false }).setView(
-      [53.4, 27.5],
-      7,
-    );
+    const map = L.map(ref.current!, {
+      scrollWheelZoom: false,
+      zoomAnimation: motion,
+      fadeAnimation: motion,
+      markerZoomAnimation: motion,
+      inertia: motion,
+    }).setView([53.4, 27.5], 7);
     const tiles = L.tileLayer(
       "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
@@ -105,6 +123,10 @@ export default function CampusMap({
         }
       }
     }
+    const observer = new ResizeObserver(() =>
+      map.invalidateSize({ animate: false }),
+    );
+    observer.observe(ref.current!);
     map.on("zoomend", draw);
     count(rows.length - points.length);
     if (points.length)
@@ -114,10 +136,11 @@ export default function CampusMap({
       });
     draw();
     return () => {
+      observer.disconnect();
       map.off("zoomend", draw);
       map.remove();
     };
-  }, [rows]);
+  }, [rows, motion]);
   return (
     <div>
       <div className="map" ref={ref} aria-label="Карта корпусов" />

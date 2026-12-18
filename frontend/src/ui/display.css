@@ -1,0 +1,689 @@
+:root {
+  --surface: white;
+  --ui: 1;
+  --stroke: #8589a0;
+  --focus: #3b26c9;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #111320;
+  --surface: #1c2033;
+  --soft: #292e48;
+  --ink: #f7f6ff;
+  --muted: #c7cbe1;
+  --line: #555d7a;
+  --accent: #c5bcff;
+  --on-accent: #171432;
+  --stroke: #9ba1c2;
+  --positive: #90efca;
+  --positive-bg: #163b35;
+  --negative: #ffb6c3;
+  --negative-bg: #4c232f;
+  --focus: #ffda69;
+}
+:root[data-theme="cream"] {
+  --canvas: #fff4dc;
+  --surface: #fffaf0;
+  --soft: #f4e6c8;
+  --ink: #3b2b1d;
+  --muted: #604e38;
+  --line: #bfb091;
+  --stroke: #846f4c;
+  --accent: #784016;
+  --focus: #653510;
+}
+:root[data-theme="contrast"] {
+  --canvas: white;
+  --soft: white;
+  --ink: black;
+  --muted: black;
+  --line: black;
+  --accent: #000076;
+  --stroke: black;
+  --focus: #a52400;
+}
+:root[data-theme="yellow"] {
+  color-scheme: dark;
+  --canvas: black;
+  --surface: black;
+  --soft: black;
+  --ink: #ffed6a;
+  --muted: #ffed6a;
+  --line: #ffed6a;
+  --accent: #fff37c;
+  --on-accent: black;
+  --stroke: #fff37c;
+  --focus: white;
+}
+:root[data-theme]:not([data-theme="standard"]) {
+  --foreground: var(--ink);
+  --tint: var(--soft);
+  --danger: var(--negative, #971933);
+  --ring: 0 0 0 3px var(--focus);
+}
+:root:is([data-theme="contrast"], [data-theme="yellow"]) {
+  --positive: var(--ink);
+  --negative: var(--ink);
+  --positive-bg: var(--canvas);
+  --negative-bg: var(--canvas);
+  --danger: var(--ink);
+}
+:root:not([data-theme="standard"])
+  :is(.hero, .profileHero, .authGrid aside, .welcome, .emptyArt) {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:root:not([data-theme="standard"]) :is(.compare, .slider, .accountAlert) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+:root:not([data-theme="standard"]) .hero .art {
+  opacity: 0.22;
+}
+:root:not([data-theme="standard"]) :is(.adminPlot, .modStats span) {
+  background: var(--surface);
+}
+:root:not([data-theme="standard"]) :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+:root:not([data-theme="standard"]) :is(a:not(.primary), .mailLinks a) {
+  color: var(--accent);
+}
+:root:not([data-theme="standard"]) button:enabled:hover {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+:root:not([data-theme="standard"])
+  :is(
+    button[aria-pressed="true"],
+    button.primary,
+    .actions .accountLink,
+    .welcome button,
+    .profile a.primary
+  ) {
+  background: var(--accent);
+  color: var(--on-accent, white);
+}
+:root:not([data-theme="standard"]) button[aria-pressed="true"] small {
+  color: inherit;
+}
+:root:is([data-theme="yellow"], [data-theme="contrast"])
+  :is(button, fieldset label, a.primary, .hero form label) {
+  border: 1px solid currentColor;
+}
+:root:is([data-theme="yellow"], [data-theme="contrast"]) .art {
+  display: none;
+}
+:root:is([data-theme="yellow"], [data-theme="contrast"])
+  .adminLegend
+  span:before,
+:root:is([data-theme="yellow"], [data-theme="contrast"]) .adminPlot span {
+  outline: 1px solid var(--ink);
+}
+:root[data-links] a,
+:root[data-links] :is(nav, .guide, .school h3, .cardActions) button {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-spaced]
+  :is(
+    h1,
+    h2,
+    h3,
+    p,
+    label,
+    small,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    li,
+    td,
+    th,
+    legend,
+    summary,
+    strong
+  ) {
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
+}
+:root[data-spaced] p + p {
+  margin-top: 2em;
+}
+:root[data-still] *,
+:root[data-still] *::before,
+:root[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root
+  :is(
+    button,
+    a,
+    summary,
+    input[type="checkbox"],
+    select,
+    textarea
+  ):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+:root .inputShell:focus-within,
+:root .hero form label:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+:root .hero form label select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  z-index: 2000;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 95vw;
+}
+.skip:focus {
+  transform: none;
+}
+body:has(.displayPanel[open]) {
+  overflow: hidden;
+}
+.displayPanel {
+  padding: 0;
+  width: min(550px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 20px 70px #17153b33;
+}
+.displayPanel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.displayPanel::backdrop {
+  background: #12122e75;
+}
+.displayHead,
+.displayFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+}
+.displayHead {
+  border-bottom: 1px solid var(--line);
+}
+.displayHead h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+.displayHead button {
+  padding: 10px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.displayBody {
+  padding: 18px 24px 24px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.displayBody p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.displayBody fieldset {
+  margin: 20px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.displayBody legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.displayPanel svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px;
+}
+.palettes button,
+.sizeOptions button {
+  border: 1px solid var(--stroke);
+  min-height: 44px;
+  padding: 10px;
+  position: relative;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.palettes button {
+  flex-direction: column;
+  gap: 5px;
+}
+.palettes span {
+  padding: 3px 10px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px #9998;
+  font-size: 1.125rem;
+}
+.palettes svg {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.displayPanel button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.sizeOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sizeOptions button {
+  flex: 1 1 4.3em;
+}
+.readingOptions label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-height: 50px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.readingOptions input[role="switch"] {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 16px;
+  background: var(--muted);
+  padding: 3px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.readingOptions input::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.readingOptions input:checked {
+  background: var(--accent);
+}
+.readingOptions input:checked::before {
+  transform: translateX(18px);
+  background: var(--on-accent, white);
+}
+.displayFoot {
+  border-top: 1px solid var(--line);
+}
+.displayFoot button {
+  min-height: 44px;
+}
+.displayFoot .primary {
+  padding: 12px 24px;
+}
+@media (max-width: 520px) {
+  .displayHead,
+  .displayFoot,
+  .displayBody {
+    padding: 12px 14px;
+  }
+  .displayFoot button {
+    flex: auto;
+    padding: 10px;
+  }
+  .displayFoot .primary {
+    padding: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .readingOptions input[role="switch"] {
+    appearance: auto;
+  }
+  .readingOptions input::before {
+    display: none;
+  }
+  button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+:root[data-size]
+  :is(
+    button,
+    .tools a,
+    input:not([type="hidden"], [type="checkbox"]),
+    select,
+    fieldset label
+  ) {
+  min-height: calc(44px * var(--ui));
+}
+:root[data-size] :is(button, .tools a) svg.lucide {
+  width: calc(19px * var(--ui));
+  height: calc(19px * var(--ui));
+}
+:root[data-size] :is(.inputShell button, .actions button, .mobile, .heart) {
+  min-width: calc(40px * var(--ui));
+}
+:root[data-size] input[type="checkbox"]:not([role="switch"]) {
+  width: calc(20px * var(--ui));
+  height: calc(20px * var(--ui));
+}
+:root[data-size] :is(.fields, .cards, .dashboard) {
+  gap: calc(16px * var(--ui));
+}
+:root[data-large] body {
+  overflow-wrap: anywhere;
+}
+:root[data-large]
+  :is(
+    button,
+    a,
+    select,
+    fieldset,
+    .intro,
+    .hero form,
+    .authGrid section,
+    .adminCharts > div,
+    .displayPanel h2
+  ) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:root[data-large] .displayPanel {
+  max-width: 96vw;
+  overflow: auto;
+  display: none;
+}
+:root[data-large] .displayPanel[open] {
+  display: block;
+}
+:root[data-large] .displayBody {
+  overflow: visible;
+}
+:root[data-large] .displayHead button {
+  flex: none;
+}
+:root[data-large] .displayHead h2 {
+  flex: 1;
+}
+:root[data-large] .displayPanel :is(.palettes, .sizeOptions) {
+  gap: 10px;
+}
+:root[data-large] .palettes {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+}
+:root[data-large] .displayFoot button {
+  flex: auto;
+}
+:root[data-large]
+  :is(
+    .hero form label,
+    .inputShell input,
+    .hero form select,
+    .hero form input,
+    .fields select,
+    .office select,
+    .modFilters select,
+    .hero form button
+  ) {
+  height: auto;
+  min-height: max(2em, calc(44px * var(--ui)));
+}
+:root[data-large]
+  :is(
+    .bar,
+    .heading,
+    .cardActions,
+    .tabs,
+    .tools,
+    .actions,
+    .authSwitch,
+    .officeTitle,
+    .compare,
+    .row,
+    footer,
+    .sub,
+    .mailLinks,
+    .welcome button,
+    .anchors
+  ) {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+:root[data-large] .bar {
+  padding-block: 10px;
+}
+:root[data-large] .bar nav:not(.visible) {
+  display: none;
+}
+:root[data-large] .bar nav.visible {
+  display: grid;
+  position: absolute;
+  inset: 100% 0 auto;
+  background: var(--surface);
+  padding: 16px;
+  max-height: 68dvh;
+  overflow: auto;
+}
+:root[data-large] .bar .mobile {
+  display: flex;
+}
+:root[data-large] .bar .actions span {
+  display: none;
+}
+:root[data-large] .art {
+  display: none;
+}
+:root[data-large] .intro p {
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+:root[data-large] .hero form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:root[data-large] .hero form label {
+  grid-column: 1/-1;
+}
+:root[data-large] :is(.welcome, .authGrid aside) {
+  background: var(--soft, #eeedff);
+  padding: 24px;
+}
+:root[data-large] :is(.welcome > div, .welcome h1, .authGrid aside h2) {
+  max-width: 100%;
+}
+:root[data-large] :is(.authGrid, .authGrid.registration) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+}
+:root[data-large] :is(.cards, .guide > div, .accessGrid, .courses) {
+  grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  gap: 20px;
+}
+:root[data-large]
+  :is(
+    .profileHero,
+    .split,
+    .campusLayout,
+    .dashboard,
+    .adminCharts,
+    .fields.signupFields,
+    .passwordRules,
+    .anchors
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+:root[data-large] .dashboard aside {
+  display: flex;
+  flex-wrap: wrap;
+}
+:root[data-large] .dashboard aside button {
+  width: auto;
+  margin: 0;
+}
+:root[data-large]
+  :is(
+    .authGrid section,
+    .registration section,
+    .dashboard .panel,
+    dialog:not(.displayPanel)
+  ) {
+  padding: 16px;
+}
+:root[data-large] .inputShell {
+  gap: 5px;
+  padding-left: 8px;
+}
+:root[data-large] .inputShell input {
+  max-width: 100%;
+  width: 0;
+}
+:root[data-large] :is(.adminPlot, .tableWrap, .sheet) {
+  overflow-x: auto;
+}
+:root[data-large] .adminPlot > div {
+  min-width: 3.4em;
+}
+:root[data-large] .adminMetrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+}
+:root[data-large] .adminMetrics button {
+  min-width: 0;
+}
+:root[data-large] .compare {
+  max-height: 40dvh;
+  overflow: auto;
+  width: max-content;
+  max-width: 95vw;
+}
+:root[data-large] .cover {
+  min-height: 110px;
+}
+:root[data-large] .hero h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+}
+:root[data-wide] :is(.hero form, .diff > div, .authGrid .fields, .choices) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-wide] .dashboard aside button {
+  width: 100%;
+}
+:root[data-wide] :is(.adminRow, .modRow) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+:root[data-wide] .adminRow span {
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  :root[data-large] .hero form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-large] :is(.officePick, .coordinatePair, .adminTools) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  :root[data-large] .adminTools .inputShell {
+    flex: auto;
+  }
+  :root[data-large] .bar {
+    justify-content: center;
+  }
+  :root[data-large] :is(.hero h1, .profile h1) {
+    font-size: 1.75rem;
+  }
+  :root[data-large] :is(.actions button, .actions button:first-child) {
+    padding: 6px;
+  }
+  :root[data-large] .tabs button {
+    flex: auto;
+  }
+  :root[data-large] .profile .gallery {
+    aspect-ratio: 1;
+  }
+  :root[data-large] .slider {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+body:has(.displayPanel[open])
+  :is(button, a, input, select, textarea, .inputShell) {
+  transition: none;
+}
+:root[data-large] :is(h1, h2, h3, button, legend, label) {
+  hyphens: auto;
+}
+:root[data-large] .displayBody legend {
+  display: block;
+  max-width: 100%;
+}
+:root[data-large] .displayBody legend svg {
+  margin-right: 8px;
+}
+:root[data-large] .displayPanel .displayHead {
+  flex-wrap: nowrap;
+}
+:root[data-large] :is(.displayBody, .displayHead, .displayFoot) {
+  padding: 14px;
+}
+:root[data-large] .displayPanel .displayHead h2 {
+  font-size: 1.15rem;
+}
+@media (max-width: 480px) {
+  :root[data-wide] .displayPanel .displayHead {
+    align-items: flex-start;
+  }
+  :root[data-wide] .displayPanel .displayHead h2 {
+    font-size: 1rem;
+  }
+  :root[data-wide] .displayPanel .displayHead button {
+    padding: 5px;
+  }
+}
