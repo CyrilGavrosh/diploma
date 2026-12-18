@@ -3,7 +3,9 @@ import {
   Inbox,
   History,
   LogOut,
-  UserRound,
+  Building2,
+  ClipboardList,
+  SearchX,
   RefreshCw,
   Search,
   ChevronRight,
@@ -94,7 +96,7 @@ function useResource<T>(
   }, [url, version]);
   return result?.url === url ? result : {};
 }
-export default function Moderation({ personal }: { personal: () => void }) {
+export default function Moderation({ office }: { office?: () => void }) {
   const { send, go } = useCatalog();
   const [history, archive] = useState(false),
     [page, jump] = useState(1),
@@ -112,6 +114,9 @@ export default function Moderation({ personal }: { personal: () => void }) {
     q,
   });
   const { data, error } = useResource<Queue>(api + "?" + params, version);
+  const filtered = Boolean(q || kind || status);
+  const empty =
+    !filtered && data && (history ? data.history : data.pending) === 0;
   function reset() {
     search("");
     filter("");
@@ -153,10 +158,12 @@ export default function Moderation({ personal }: { personal: () => void }) {
             <History />
             История решений
           </button>
-          <button onClick={personal}>
-            <UserRound />
-            Личный профиль
-          </button>
+          {office && (
+            <button onClick={office}>
+              <Building2 />
+              Учреждение
+            </button>
+          )}
           <button
             onClick={async () => {
               if (await send("logout")) go("top");
@@ -181,53 +188,55 @@ export default function Moderation({ personal }: { personal: () => void }) {
                 </button>
               </div>
               {notice && <p role="status">{notice}</p>}
-              <div className="modFilters">
-                <div className="inputShell">
-                  <Search />
-                  <input
-                    type="search"
-                    aria-label="Поиск заявок"
-                    placeholder="Вуз, автор или номер"
-                    value={q}
-                    onChange={(e) => {
-                      search(e.target.value);
-                      jump(1);
-                    }}
-                  />
-                </div>
-                <select
-                  aria-label="Раздел"
-                  value={kind}
-                  onChange={(e) => {
-                    filter(e.target.value);
-                    jump(1);
-                  }}
-                >
-                  <option value="">Все разделы</option>
-                  {kinds.map((k) => (
-                    <option key={k} value={k}>
-                      {title(k)}
-                    </option>
-                  ))}
-                </select>
-                {history && (
+              {!empty && (
+                <div className="modFilters">
+                  <div className="inputShell">
+                    <Search />
+                    <input
+                      type="search"
+                      aria-label="Поиск заявок"
+                      placeholder="Вуз, автор или номер"
+                      value={q}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        jump(1);
+                      }}
+                    />
+                  </div>
                   <select
-                    aria-label="Решение"
-                    value={status}
+                    aria-label="Раздел"
+                    value={kind}
                     onChange={(e) => {
-                      choose(e.target.value);
+                      filter(e.target.value);
                       jump(1);
                     }}
                   >
-                    <option value="">Все решения</option>
-                    {decisions.map(([k]) => (
+                    <option value="">Все разделы</option>
+                    {kinds.map((k) => (
                       <option key={k} value={k}>
-                        {states[k]}
+                        {title(k)}
                       </option>
                     ))}
                   </select>
-                )}
-              </div>
+                  {history && (
+                    <select
+                      aria-label="Решение"
+                      value={status}
+                      onChange={(e) => {
+                        choose(e.target.value);
+                        jump(1);
+                      }}
+                    >
+                      <option value="">Все решения</option>
+                      {decisions.map(([k]) => (
+                        <option key={k} value={k}>
+                          {states[k]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
               {error ? (
                 <p role="alert">{error}</p>
               ) : !data ? (
@@ -235,25 +244,14 @@ export default function Moderation({ personal }: { personal: () => void }) {
               ) : (
                 <>
                   {!data.rows.length && (
-                    <div className="modEmpty">
-                      <Inbox />
-                      <h3>
-                        {q || kind || status
-                          ? "Заявок не найдено"
-                          : history
-                            ? "Решений пока нет"
-                            : "Очередь пуста"}
-                      </h3>
-                      {q || kind || status ? (
-                        <button onClick={reset}>Сбросить фильтры</button>
-                      ) : (
-                        <p>
-                          {history
-                            ? "Здесь будут храниться решения и комментарии."
-                            : "Новые заявки появятся после отправки представителем."}
-                        </p>
-                      )}
-                    </div>
+                    <EmptyModeration
+                      filtered={filtered}
+                      history={history}
+                      reset={reset}
+                      switchTab={() => tab(!history)}
+                      hasHistory={data.history > 0}
+                      refresh={() => refresh((v) => v + 1)}
+                    />
                   )}
                   {data.rows.map((item) => (
                     <button
@@ -562,5 +560,69 @@ function Decision({
         </>
       )}
     </form>
+  );
+}
+
+function EmptyModeration({
+  filtered,
+  history,
+  reset,
+  switchTab,
+  hasHistory,
+  refresh,
+}: {
+  filtered: boolean;
+  history: boolean;
+  reset: () => void;
+  switchTab: () => void;
+  hasHistory: boolean;
+  refresh: () => void;
+}) {
+  const Graphic = filtered ? SearchX : history ? History : ClipboardList;
+  const action = filtered ? reset : history || hasHistory ? switchTab : refresh;
+  const Icon = filtered
+    ? X
+    : history
+      ? Inbox
+      : hasHistory
+        ? History
+        : RefreshCw;
+  return (
+    <div className="modEmpty">
+      <div className="emptyArt" aria-hidden="true">
+        <div>
+          <Graphic />
+        </div>
+        {!filtered && !history && (
+          <span>
+            <Check />
+          </span>
+        )}
+      </div>
+      <h3>
+        {filtered
+          ? "Совпадений нет"
+          : history
+            ? "Решений пока нет"
+            : "Нет заявок на проверку"}
+      </h3>
+      <p>
+        {filtered
+          ? "Измените запрос или сбросьте фильтры."
+          : history
+            ? "Здесь появятся проверенные заявки и комментарии модераторов."
+            : "Здесь появятся изменения, которые представители учреждений отправят на проверку."}
+      </p>
+      <button onClick={action}>
+        <Icon />
+        {filtered
+          ? "Сбросить фильтры"
+          : history
+            ? "К очереди"
+            : hasHistory
+              ? "История решений"
+              : "Обновить очередь"}
+      </button>
+    </div>
   );
 }

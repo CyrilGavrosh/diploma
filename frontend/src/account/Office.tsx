@@ -126,7 +126,7 @@ function Workspace({
   personal: () => void;
   name: string;
 }) {
-  const { send, go } = useCatalog();
+  const { send, go, user } = useCatalog();
   const [draft, revise] = useState<Data["history"][number]>();
   const [tab, set] = useState<Section>("school"),
     [data, load] = useState<Data>(),
@@ -210,7 +210,7 @@ function Workspace({
         ))}
         <button onClick={personal}>
           <UserRound />
-          Личный профиль
+          {user?.moderator ? "К модерации" : "Личный профиль"}
         </button>
         <button
           onClick={async () => {

@@ -64,7 +64,9 @@ export default function Account() {
   return <Dashboard key={user.id} user={user} />;
 }
 function Dashboard({ user }: { user: Applicant }) {
-  const [mode, switchMode] = useState(user.moderator ? "moderation" : "office");
+  const [mode, switchMode] = useState<"office" | "personal" | "moderation">(
+    "moderation",
+  );
   const [version, renew] = useState(0);
   const {
     data,
@@ -100,17 +102,19 @@ function Dashboard({ user }: { user: Applicant }) {
     }
     go(personal ? "top" : "results");
   }
-  if (user.moderator && mode === "moderation")
-    return <Moderation personal={() => switchMode("personal")} />;
-  if (user.schools?.length && mode === "office")
+  if (user.moderator) {
+    if (mode === "office" && user.schools?.length)
+      return <Office user={user} personal={() => switchMode("moderation")} />;
+    return (
+      <Moderation
+        office={user.schools?.length ? () => switchMode("office") : undefined}
+      />
+    );
+  }
+  if (user.schools?.length && mode !== "personal")
     return <Office user={user} personal={() => switchMode("personal")} />;
   return (
     <main className="wrap cabinet">
-      {user.moderator && (
-        <button className="backAuth" onClick={() => switchMode("moderation")}>
-          ← Кабинет модератора
-        </button>
-      )}
       {!!user.schools?.length && (
         <button className="backAuth" onClick={() => switchMode("office")}>
           ← Кабинет представителя
