@@ -1,3 +1,4 @@
+import UserAccess, { type Access, commands } from "./UserAccess";
 import { useState } from "react";
 import { Search, Plus, ChevronRight, ArrowLeft, Trash2 } from "lucide-react";
 import { useResource } from "../ui/useResource";
@@ -7,6 +8,7 @@ import { fields, states } from "../account/Office";
 const labels: Record<string, string> = {
   ...fields,
   name: "Название",
+  username: "Логин",
   title: "Название",
   institution: "Учреждение",
   institutions: "Учреждения",
@@ -66,6 +68,7 @@ type Detail = {
   fields: Field[];
   content: string;
   locked: boolean;
+  access?: Access;
 };
 
 export default function Records({
@@ -96,7 +99,7 @@ export default function Records({
         url={url + id + "/"}
         id={id}
         resource={resource}
-        deletable={!!data?.canAdd && !!id}
+        deletable={resource !== "users" && !!data?.canAdd && !!id}
         close={(message) => {
           open();
           if (message) {
@@ -125,7 +128,7 @@ export default function Records({
         {data?.canAdd && (
           <button className="primary" onClick={() => open(0)}>
             <Plus />
-            Добавить
+            {resource === "users" ? "Создать пользователя" : "Добавить"}
           </button>
         )}
       </div>
@@ -143,7 +146,11 @@ export default function Records({
                   <strong>{name}</strong>
                   <small>{sub}</small>
                 </div>
-                {status && <span>{statuses[status] || status}</span>}
+                {status && (
+                  <span data-access={resource === "users" ? status : undefined}>
+                    {resource === "users" ? status : statuses[status] || status}
+                  </span>
+                )}
               </>
             );
             return resource === "log" ? (
@@ -199,6 +206,8 @@ function Control({
     required: f.required,
     defaultValue: f.value as string | string[],
   };
+  if (f.key === "active")
+    return f.value ? <input type="hidden" name="active" value="on" /> : null;
   if (f.type === "checkbox")
     return (
       <fieldset>
@@ -281,7 +290,7 @@ function Editor({
   const [role, setRole] = useState<string>();
   const [busy, wait] = useState(false),
     [problem, fail] = useState("");
-  async function save(body: FormData, remove = false) {
+  async function save(body: FormData, remove = false, action = "") {
     if (!data || busy) return;
     if (
       remove &&
@@ -292,12 +301,21 @@ function Editor({
       return;
     if (
       resource === "users" &&
-      !window.confirm("Сохранить настройки доступа и роли пользователя?")
+      !window.confirm(
+        action
+          ? commands[action].confirm
+          : !id
+            ? "Создать аккаунт и отправить приглашение на " +
+              body.get("email") +
+              "?"
+            : "Сохранить изменения? При смене роли пользователь выйдет со всех устройств.",
+      )
     )
       return;
     wait(true);
     fail("");
     body.set("version", data.version);
+    if (action) body.set("action", action);
     if (remove) body.set("action", "delete");
     try {
       const res = await fetch(url, {
@@ -311,7 +329,9 @@ function Editor({
         return;
       }
       refreshCatalog();
-      close(remove ? "Запись удалена." : "Изменения сохранены.");
+      close(
+        result.message || (remove ? "Запись удалена." : "Изменения сохранены."),
+      );
     } catch {
       fail("Ошибка соединения. Обновите страницу.");
     } finally {
@@ -323,7 +343,15 @@ function Editor({
       <button disabled={busy} onClick={() => close()}>
         <ArrowLeft />К списку
       </button>
-      <h3>{id ? "Редактирование · №" + id : "Новая запись"}</h3>
+      <h3>
+        {resource === "users"
+          ? id
+            ? "Управление пользователем"
+            : "Создание пользователя"
+          : id
+            ? "Редактирование · №" + id
+            : "Новая запись"}
+      </h3>
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
@@ -341,17 +369,33 @@ function Editor({
               и включите публикацию.
             </p>
           )}
-          {resource === "users" && (
+          {data.access && (
+            <UserAccess
+              access={data.access}
+              busy={busy}
+              run={(action) => save(new FormData(), false, action)}
+            />
+          )}
+          {resource === "users" && !id && (
+            <p className="modInfo">
+              На почту придёт приглашение со ссылкой на 24 часа. Пользователь
+              сам задаст пароль. До активации вход закрыт.
+            </p>
+          )}
+          {resource === "users" && !data.locked && (
             <p>
               У пользователя одна роль. При смене роли прежний доступ и
               назначения представителя снимаются.
             </p>
           )}
+          {problem && data.locked && <p role="alert">{problem}</p>}
           {data.locked ? (
-            <p>
-              Для своей, служебной или ещё не подтверждённой учётной записи
-              изменение прав недоступно.
-            </p>
+            data.access?.actions.length ? null : (
+              <p>
+                Для своей, служебной или ещё не подтверждённой учётной записи
+                изменение прав недоступно.
+              </p>
+            )
           ) : (
             <form
               className="fields"
@@ -396,7 +440,11 @@ function Editor({
                   </button>
                 )}
                 <button disabled={busy} className="primary">
-                  {busy ? "Сохраняем…" : "Сохранить"}
+                  {busy
+                    ? "Сохраняем…"
+                    : resource === "users" && !id
+                      ? "Создать и пригласить"
+                      : "Сохранить"}
                 </button>
               </div>
             </form>

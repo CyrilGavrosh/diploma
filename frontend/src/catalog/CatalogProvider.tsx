@@ -54,9 +54,13 @@ function useCatalogState() {
   };
   const [selected, setDialog] = useState(0);
   const route = () =>
-    ["/forgot-password", "/resend", "/reset-email", "/verify-email"].includes(
-      location.pathname,
-    )
+    [
+      "/invite-email",
+      "/forgot-password",
+      "/resend",
+      "/reset-email",
+      "/verify-email",
+    ].includes(location.pathname)
       ? -4
       : location.pathname === "/login"
         ? -2

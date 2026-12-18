@@ -6,7 +6,6 @@ from django import forms
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
-from django.contrib.sessions.models import Session
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -19,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from . import models as m
+from . import user_access as access
 from .accounts import error
 from .office import store_image
 from .roles import ADMIN, ROLES, administrator, assign_admin, role_for
@@ -126,7 +126,7 @@ def summary(key, obj):
         return (
             obj.username,
             " · ".join([obj.email, *roles] if roles else [obj.email, "Абитуриент"]).strip(" ·"),
-            "Активен" if obj.is_active else "Ожидает подтверждения" if waiting(obj) else "Заблокирован",
+            access.status(obj),
         )
     if key == "schools":
         return obj.name, str(obj.kind), "Опубликовано" if obj.published else "Скрыто"
@@ -166,19 +166,27 @@ def form_for(key, obj, data=None):
     if key == "photos":
         form.fields["building"].required = True
     if key == "users":
+        if not obj.pk:
+            form = access.Invitation(data, instance=obj)
         form.fields.update(
             {
                 "active": forms.BooleanField(required=False, initial=obj.is_active),
-                "role": forms.ChoiceField(choices=list(ROLES.items()), initial=role_for(obj)),
+                "role": forms.ChoiceField(
+                    choices=list(ROLES.items()), initial=role_for(obj) if obj.pk else "applicant"
+                ),
                 "schools": forms.ModelMultipleChoiceField(
                     m.Institution.objects.all(),
                     required=False,
                     initial=list(
                         obj.membership_set.filter(active=True).values_list("institution_id", flat=True)
-                    ),
+                    )
+                    if obj.pk
+                    else [],
                 ),
             }
         )
+    if key == "users" and not obj.pk:
+        del form.fields["active"]
     return form
 
 
@@ -241,10 +249,8 @@ def detail(key, obj):
 
 def save_user(user, cleaned):
     if user.is_active and not cleaned["active"]:
-        # A later unblock must not revive an existing session.
-        for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
-            if session.get_decoded().get("_auth_user_id") == str(user.pk):
-                session.delete()
+        access.end_sessions(user)
+        m.EmailLink.objects.filter(user=user).delete()
     role = cleaned["role"]
     if (role == "representative") != bool(cleaned["schools"]):
         raise ValidationError("Учреждения нужно выбрать только для представителя.")
@@ -275,28 +281,55 @@ def version(fields):
 
 @transaction.atomic
 def record(request, key, pk, rows):
-    if key == "log" or (not pk and key in LOCKED):
+    if key == "log" or (not pk and key in LOCKED and key != "users"):
         return error("Действие недоступно.", 403)
     obj = rows.select_for_update().get(pk=pk) if pk else rows.model()
     locked = key == "users" and (
         obj.pk == request.user.pk or obj.is_superuser or obj.is_staff or waiting(obj)
     )
+    protected = key == "users" and (obj.pk == request.user.pk or obj.is_superuser or obj.is_staff)
+    invitation = key == "users" and pk and access.invited(obj)
     fields = schema(form_for(key, obj))
+    if invitation:
+        locked = True
+    if key == "users" and pk:
+        fields_version = version(fields) + ":" + access.status(obj)
+    else:
+        fields_version = version(fields)
     if request.method == "GET":
         return JsonResponse(
             {
                 "fields": fields,
-                "version": version(fields),
+                "version": fields_version,
                 "locked": locked,
-                "content": detail(key, obj),
+                "content": detail(key, obj) if pk else "",
+                "access": {
+                    "status": access.status(obj),
+                    "actions": [] if protected or (locked and not invitation) else access.actions(obj),
+                    "lastLogin": obj.last_login,
+                    "role": ROLES[role_for(obj)],
+                    "verified": bool(
+                        obj.email
+                        and hasattr(obj, "emailidentity")
+                        and obj.emailidentity.verified == obj.email.lower()
+                    ),
+                }
+                if key == "users" and pk
+                else None,
                 "csrf": get_token(request),
             }
         )
-    if locked:
-        return error("Редактирование этой учётной записи недоступно.", 403)
     data = request.POST
-    if pk and data.get("version") != version(fields):
+    if protected or (locked and not invitation):
+        return error("Редактирование этой учётной записи недоступно.", 403)
+    if pk and data.get("version") != fields_version:
         return error("Запись изменилась. Откройте её заново.", 409)
+    if key == "users" and pk and data.get("action"):
+        message = access.apply_action(obj, data["action"])
+        audit(request.user, obj, message)
+        return JsonResponse({"ok": True, "message": message})
+    if locked:
+        return error("Дождитесь активации приглашения.", 403)
     if data.get("action") == "delete":
         if not pk or key in LOCKED:
             return error("Удаление недоступно.", 403)
@@ -319,11 +352,35 @@ def record(request, key, pk, rows):
         return error("Сохраните учреждение скрытым и добавьте корпус перед публикацией.")
     if key == "photos" and (not pk or request.FILES.get("image")):
         obj.file.name = store_image(request.FILES.get("image"))
+    if key == "users" and not pk:
+        obj.set_unusable_password()
+        obj.is_active = False
+        obj.save()
+        m.EmailIdentity.objects.create(user=obj, awaiting_activation=True)
+        save_user(obj, {**form.cleaned_data, "active": False})
+        access.invite(obj)
+        audit(request.user, obj, "Приглашение · " + ROLES[form.cleaned_data["role"]], ADDITION)
+        return JsonResponse(
+            {
+                "ok": True,
+                "id": obj.pk,
+                "message": "Аккаунт создан. Приглашение поставлено в очередь отправки.",
+            }
+        )
     obj.full_clean(exclude=["password"] if key == "users" else None)
     if key == "users":
         # Save only editable fields; auth state and credentials stay outside the form.
         obj.save(update_fields=["first_name", "last_name"])
+        before = role_for(obj)
+        if before != form.cleaned_data["role"] or "schools" in form.changed_data:
+            access.end_sessions(obj)
         save_user(obj, form.cleaned_data)
+        audit(
+            request.user,
+            obj,
+            f"Пользователь · {ROLES[before]} → {ROLES[form.cleaned_data['role']]} · {access.status(obj)}",
+        )
+        return JsonResponse({"ok": True, "id": obj.pk})
     else:
         form.save()
     audit(
@@ -370,7 +427,7 @@ def manage(request, key, pk=None):
                 "count": page.paginator.count,
                 "pages": page.paginator.num_pages,
                 "page": page.number,
-                "canAdd": key not in LOCKED,
+                "canAdd": key == "users" or key not in LOCKED,
                 "rows": [{"id": o.pk, "labels": summary(key, o)} for o in page],
             }
         )

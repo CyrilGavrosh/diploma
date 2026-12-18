@@ -356,7 +356,7 @@ class EmailIdentity(m.Model):
 
 class EmailLink(m.Model):
     user = m.ForeignKey(USER, on_delete=m.CASCADE)
-    purpose = m.CharField(max_length=12, choices=[("verify", "Подтверждение"), ("reset", "Восстановление")])
+    purpose = m.CharField(max_length=12, choices=[("verify", "Подтверждение"), ("reset", "Восстановление"), ("invite", "Приглашение")])
     target = m.EmailField(max_length=254)
     digest = m.CharField(max_length=64, unique=True)
     expires = m.DateTimeField(db_index=True)

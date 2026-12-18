@@ -20,7 +20,7 @@ from .models import EmailIdentity, EmailLink
 GMAIL = settings.BASE_DIR.parent / ".local" / "gmail"
 POOL = ThreadPoolExecutor(max_workers=2)
 INVALID = "Ссылка недействительна или устарела. Запросите новое письмо."
-TITLES = {"verify": "Подтвердите адрес почты", "reset": "Восстановление пароля",
+TITLES = {"invite": "Приглашение в «Шанс»", "verify": "Подтвердите адрес почты", "reset": "Восстановление пароля",
           "changed": "Пароль изменён", "address": "Адрес почты изменён"}
 
 
@@ -43,7 +43,7 @@ def local_mail():
     return "filebased" in settings.EMAIL_BACKEND and not GMAIL.exists()
 
 
-def deliver(target, purpose, link):
+def deliver(target, purpose, link, username=""):
     try:
         sender = settings.DEFAULT_FROM_EMAIL
         connection = None
@@ -58,6 +58,7 @@ def deliver(target, purpose, link):
             sender = f"Шанс <{email}>"
         title = TITLES[purpose]
         message = {
+            "invite": f"Администратор создал для вас аккаунт. Ваш логин — {username}. Создайте пароль в течение 24 часов. Если вы не ждали приглашения, проигнорируйте письмо.",
             "verify": "Подтвердите адрес в течение 24 часов. На сайте введите пароль аккаунта «Шанс». Если вы не запрашивали письмо, проигнорируйте его.",
             "reset": "Установите новый пароль в течение 30 минут. Если вы не запрашивали сброс, ничего делать не нужно.",
             "changed": "Пароль вашего аккаунта изменён. Если это сделали не вы, восстановите доступ через сайт «Шанс».",
@@ -78,12 +79,12 @@ def deliver(target, purpose, link):
         logging.getLogger(__name__).error("Не удалось доставить письмо «Шанс». Проверьте подключение SMTP.")
 
 
-def enqueue(target, purpose, link=""):
+def enqueue(target, purpose, link="", username=""):
     def dispatch():
         if "locmem" in settings.EMAIL_BACKEND:
-            deliver(target, purpose, link)
+            deliver(target, purpose, link, username)
         else:
-            POOL.submit(deliver, target, purpose, link)
+            POOL.submit(deliver, target, purpose, link, username)
     transaction.on_commit(dispatch)
 
 
@@ -93,7 +94,7 @@ def issue(user, purpose, target):
     EmailLink.objects.update_or_create(user=user, purpose=purpose, defaults={
         "target": target, "digest": digest(raw), "binding": binding(user),
         "expires": timezone.now() + ttl})
-    enqueue(target, purpose, f"{settings.PUBLIC_ORIGIN}/{purpose}-email#{raw}")
+    enqueue(target, purpose, f"{settings.PUBLIC_ORIGIN}/{purpose}-email#{raw}", user.username)
 
 
 @transaction.atomic
@@ -108,7 +109,7 @@ def request_mail(email, purpose):
     else:
         user = User.objects.select_for_update().filter(email__iexact=email, is_active=False,
                                                       emailidentity__awaiting_activation=True).first()
-        if user:
+        if user and user.has_usable_password():
             issue(user, purpose, user.email)
 
 
@@ -126,7 +127,21 @@ def consume(data, purpose):
     if not ticket or not secrets.compare_digest(ticket.binding, binding(user)):
         return INVALID
     identity = EmailIdentity.objects.select_for_update().get(user=user)
-    if purpose == "verify":
+    if purpose == "invite":
+        if (user.is_active or user.has_usable_password() or not identity.awaiting_activation
+                or user.email.lower() != ticket.target
+                or User.objects.exclude(pk=pk).filter(email__iexact=ticket.target).exists()):
+            return INVALID
+        form = SetPasswordForm(user, data)
+        if not form.is_valid():
+            return " ".join(str(msg) for field in form.errors.values() for msg in field)
+        user.is_active = True
+        form.save()
+        identity.verified = ticket.target
+        identity.verified_at = timezone.now()
+        identity.awaiting_activation = False
+        identity.save()
+    elif purpose == "verify":
         if not user.is_active and not identity.awaiting_activation:
             return INVALID
         if not user.check_password(data.get("password", "")):

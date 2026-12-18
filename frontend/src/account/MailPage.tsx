@@ -5,6 +5,11 @@ import { useCatalog } from "../catalog/CatalogProvider";
 import { NewPassword, PasswordInput } from "./PasswordFields";
 
 const actions = {
+  "/invite-email": {
+    action: "invite",
+    title: "Создайте пароль",
+    body: "Подтвердите адрес почты и задайте пароль для входа в «Шанс». Логин указан в приглашении.",
+  },
   "/forgot-password": {
     action: "forgot",
     title: "Забыли пароль?",
@@ -33,7 +38,8 @@ export default function MailPage() {
   const [token] = useState(() => location.hash.slice(1));
   const [done, finish] = useState(false);
   const verify = action === "verify",
-    reset = action === "reset",
+    invite = action === "invite",
+    reset = action === "reset" || invite,
     link = reset || verify;
   const valid = !link || /^[A-Za-z0-9_-]{43}$/.test(token);
   const recovery = reset || action === "forgot";
@@ -44,11 +50,13 @@ export default function MailPage() {
       document.title = "Шанс · Каталог";
     };
   }, [title, link]);
-  const success = verify
-    ? "Почта подтверждена"
-    : reset
-      ? "Пароль изменён"
-      : "Проверьте почту";
+  const success = invite
+    ? "Аккаунт активирован"
+    : verify
+      ? "Почта подтверждена"
+      : reset
+        ? "Пароль изменён"
+        : "Проверьте почту";
   return (
     <main className="wrap authPage">
       <a className="backAuth mailBack" href="/login">
@@ -99,7 +107,11 @@ export default function MailPage() {
                 }}
               >
                 {reset ? (
-                  <NewPassword change disabled={busy || !ready} />
+                  <NewPassword
+                    change
+                    invite={invite}
+                    disabled={busy || !ready}
+                  />
                 ) : (
                   <>
                     {verify ? (
@@ -128,11 +140,15 @@ export default function MailPage() {
               </form>
             </>
           ) : (
+            <p>{"Откройте ссылку из последнего письма ещё раз."}</p>
+          )}
+          {invite && !done && (
             <p>
-              Откройте ссылку из последнего письма ещё раз или запросите новую.
+              Если ссылка устарела, попросите администратора отправить новое
+              приглашение.
             </p>
           )}
-          {link && !done && (
+          {link && !invite && !done && (
             <div className="authSwitch">
               <a href={verify ? "/resend" : "/forgot-password"}>
                 Запросить новую ссылку

@@ -71,9 +71,11 @@ export function PasswordInput({
 
 export function NewPassword({
   change = false,
+  invite = false,
   disabled,
 }: {
   change?: boolean;
+  invite?: boolean;
   disabled: boolean;
 }) {
   const [password, update] = useState(""),
@@ -122,7 +124,11 @@ export function NewPassword({
         {repeat ? (match ? "Пароли совпадают" : "Пароли не совпадают") : ""}
       </span>
       <button className="primary" disabled={disabled || !valid || !match}>
-        {change ? "Изменить пароль" : "Зарегистрироваться"}
+        {invite
+          ? "Активировать аккаунт"
+          : change
+            ? "Изменить пароль"
+            : "Зарегистрироваться"}
       </button>
     </>
   );

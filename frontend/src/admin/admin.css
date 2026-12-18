@@ -272,3 +272,52 @@
     width: 100%;
   }
 }
+.accessCard {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.accessCard > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.accessCard > div:first-child {
+  justify-content: space-between;
+}
+.accessCard button {
+  font-size: 14px;
+  background: #f5f5ff;
+  padding: 10px 12px;
+}
+.accessCard button svg {
+  width: 17px;
+  flex: none;
+}
+.adminPage [data-access] {
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--tint);
+}
+.adminPage [data-access="Активен"] {
+  background: #e5f8ee;
+  color: #066643;
+}
+.adminPage
+  :is(
+    [data-access="Заблокирован"],
+    [data-access="Приглашение отозвано"],
+    .accessCard button.remove
+  ) {
+  background: #fff0f2;
+  color: #a32240;
+}
+.adminPage .accessCard button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}

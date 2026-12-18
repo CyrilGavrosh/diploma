@@ -90,7 +90,7 @@ def account(request):
     data = request.POST
     action = data.get("action")
     user = request.user
-    if action in ("forgot", "resend", "verify", "reset", "verify_profile"):
+    if action in ("forgot", "resend", "verify", "reset", "invite", "verify_profile"):
         if flow.limited("ip", request.META.get("REMOTE_ADDR", ""), 30, 600):
             return error("Слишком много запросов. Повторите позже.", 429)
         if action in ("forgot", "resend"):
