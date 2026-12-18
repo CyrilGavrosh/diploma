@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 export type Applicant = {
+  moderator: boolean;
   schools: {
     institution_id: number;
     institution__name: string;

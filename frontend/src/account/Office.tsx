@@ -51,12 +51,14 @@ type Data = {
     id: number;
     date: string;
     kind: Kind;
+    target: number;
+    revision?: number;
     status: string;
     notes: string[];
     values: Record<string, string>;
   }[];
 };
-const states: Record<string, string> = {
+export const states: Record<string, string> = {
   new: "Новое",
   processing: "В работе",
   clarification: "Нужно уточнение",
@@ -69,7 +71,7 @@ const states: Record<string, string> = {
   rejected: "Отклонено",
   draft: "Черновик",
 };
-const title = (key: string) =>
+export const title = (key: string) =>
   menu.find((m) => m[0] === key)?.[1] || "Изменение";
 export default function Office({
   user,
@@ -125,6 +127,7 @@ function Workspace({
   name: string;
 }) {
   const { send, go } = useCatalog();
+  const [draft, revise] = useState<Data["history"][number]>();
   const [tab, set] = useState<Section>("school"),
     [data, load] = useState<Data>(),
     [busy, wait] = useState(false),
@@ -169,7 +172,13 @@ function Workspace({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    if (await request(new FormData(form))) form.reset();
+    if (await request(new FormData(form))) {
+      form.reset();
+      if (draft) {
+        revise(undefined);
+        set("history");
+      }
+    }
   }
   const counts = {
     threads: data?.threads.filter((t) => t.status === "new").length,
@@ -186,6 +195,7 @@ function Workspace({
             disabled={busy}
             aria-pressed={tab === key}
             onClick={() => {
+              revise(undefined);
               set(key);
               tell("");
               fail("");
@@ -229,12 +239,21 @@ function Workspace({
           (tab === "threads" ? (
             <InboxList data={data} busy={busy} submit={submit} />
           ) : tab === "history" ? (
-            <HistoryList data={data} />
+            <HistoryList
+              data={data}
+              edit={(h) => {
+                revise(h);
+                set(h.kind);
+                tell("");
+                fail("");
+              }}
+            />
           ) : (
             <>
               {tab === "school" && <h3>{name}</h3>}
               <p>Изменения появятся на сайте после проверки модератором.</p>
               <Editor
+                draft={draft}
                 key={tab}
                 kind={tab}
                 data={data}
@@ -310,7 +329,13 @@ function InboxList({ data, busy, submit }: Props) {
     </>
   );
 }
-function HistoryList({ data }: { data: Data }) {
+function HistoryList({
+  data,
+  edit,
+}: {
+  data: Data;
+  edit: (h: Data["history"][number]) => void;
+}) {
   function describe(key: string, value: string): string {
     if (Array.isArray(value))
       return value.map((v) => describe("building", v)).join(", ");
@@ -348,13 +373,20 @@ function HistoryList({ data }: { data: Data }) {
                 </p>
               ),
           )}
-          {h.notes.map((n, i) => n && <p key={i}>{n}</p>)}
+          {h.revision && <p>Исправление заявки №{h.revision}</p>}
+          {h.notes.map((n, i) => n && <p key={i}>Модератор · {n}</p>)}
+          {h.status === "revision" &&
+            !data.history.some((x) => x.revision === h.id) && (
+              <button className="primary" onClick={() => edit(h)}>
+                Исправить и отправить повторно
+              </button>
+            )}
         </details>
       ))}
     </>
   );
 }
-const fields: Record<string, string> = {
+export const fields: Record<string, string> = {
   description: "Об учреждении",
   support: "Условия обучения и поддержка",
   address: "Адрес",
@@ -379,10 +411,29 @@ const fields: Record<string, string> = {
   buildings: "Корпуса",
   alt: "Описание фотографии",
 };
-function Editor({ kind, data, busy, submit }: Props & { kind: Kind }) {
+function Editor({
+  kind,
+  data,
+  busy,
+  submit,
+  draft,
+}: Props & { kind: Kind; draft?: Data["history"][number] }) {
   const rows = data.rows[kind];
-  const [id, pick] = useState(kind === "photo" ? 0 : rows[0]?.id || 0);
-  const row = rows.find((r) => r.id === id);
+  const [id, pick] = useState(
+    draft?.target ?? (kind === "photo" ? 0 : rows[0]?.id || 0),
+  );
+  const values = draft?.values;
+  const row: Row | undefined = values
+    ? {
+        ...values,
+        id,
+        buildings: Array.isArray(values.buildings)
+          ? values.buildings.map(Number)
+          : [],
+        available:
+          values.available === "unknown" ? "" : values.available === "yes",
+      }
+    : rows.find((r) => r.id === id);
   const campuses = data.rows.campus.map((b) => ({
     id: b.id,
     name: [b.name, b.address].filter(Boolean).join(" · "),
@@ -441,7 +492,7 @@ function Editor({ kind, data, busy, submit }: Props & { kind: Kind }) {
   }
   return (
     <>
-      {kind !== "school" && kind !== "photo" && (
+      {!draft && kind !== "school" && kind !== "photo" && (
         <div className="officePick">
           <select
             aria-label="Редактируемая запись"
@@ -462,6 +513,18 @@ function Editor({ kind, data, busy, submit }: Props & { kind: Kind }) {
         </div>
       )}
       <form className="fields" key={id} onSubmit={submit}>
+        {draft && (
+          <>
+            <input type="hidden" name="revision" value={draft.id} />
+            <strong>
+              Доработка №{draft.id} · {draft.notes.join(" ")}
+            </strong>
+            <small>
+              Проверьте все поля перед отправкой. Загружена предыдущая версия
+              заявки.{kind === "photo" ? " Выберите файл заново." : ""}
+            </small>
+          </>
+        )}
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="id" value={id} />
         {kind === "school" && (
