@@ -198,7 +198,12 @@ class Preferences(m.Model):
     needs = m.ManyToManyField(Feature, blank=True)
     consent_at = m.DateTimeField(null=True, blank=True)
     user = m.OneToOneField(USER, on_delete=m.CASCADE)
-    high_contrast = m.BooleanField(default=False)
+    theme = m.CharField(max_length=16, default="standard", choices=[
+        ("standard","Стандартная"), ("dark","Тёмная"), ("cream","Кремовая"),
+        ("contrast","Чёрное на белом"), ("yellow","Жёлтое на чёрном")])
+    interface_percent = m.PositiveSmallIntegerField(default=100)
+    spacious = m.BooleanField(default=False)
+    underline_links = m.BooleanField(default=False)
     font_percent = m.PositiveSmallIntegerField(default=100)
     reduce_motion = m.BooleanField(default=False)
 

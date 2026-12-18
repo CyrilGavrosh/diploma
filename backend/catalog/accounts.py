@@ -17,6 +17,15 @@ from . import mailflows as flow
 from .models import EmailIdentity, Comment, Favorite, Feature, Inquiry, Institution, Message, Preferences
 
 
+class DisplaySettings(forms.ModelForm):
+    font_percent = forms.TypedChoiceField(choices=[(n,n) for n in (100,125,150,175,200)],coerce=int)
+    interface_percent = forms.TypedChoiceField(choices=[(n,n) for n in (100,125,150)],coerce=int)
+
+    class Meta:
+        model = Preferences
+        fields = ("theme","font_percent","interface_percent","spacious","underline_links","reduce_motion")
+
+
 class Registration(UserCreationForm):
     email = forms.EmailField(max_length=254)
     first_name = forms.CharField(max_length=100)
@@ -64,7 +73,7 @@ def snapshot(request):
         "favorites": list(Favorite.objects.filter(user=user, institution__published=True)
                           .values_list("institution_id", flat=True)) if role == "applicant" else [],
         "needs": list(prefs.needs.values_list("name", flat=True)) if role == "applicant" and prefs.consent_at else [],
-        "contrast": prefs.high_contrast,
+        "display": {key: getattr(prefs,key) for key in DisplaySettings.Meta.fields},
         "comments": list(comments.values("id", "institution__name", "text", "status", "created_at")) if role == "applicant" else [],
         "inquiries": [{
             "id": item.pk, "name": item.institution.name, "subject": item.subject,
@@ -159,7 +168,7 @@ def account(request):
             return invalid(form)
         form.save()
         update_session_auth_hash(request, user)
-    elif action not in ("contrast",) and role_for(user) != "applicant":
+    elif action not in ("contrast","display") and role_for(user) != "applicant":
         return error("Действие доступно только абитуриентам.", 403)
     elif action == "profile":
         original = user.email
@@ -185,8 +194,13 @@ def account(request):
             prefs.needs.set(needs)
             prefs.consent_at = timezone.now() if needs else None
             prefs.save()
+    elif action == "display":
+        form = DisplaySettings(data, instance=Preferences.objects.get_or_create(user=user)[0])
+        if not form.is_valid():
+            return invalid(form)
+        form.save()
     elif action == "contrast":
-        Preferences.objects.update_or_create(user=user, defaults={"high_contrast": data.get("value") == "yes"})
+        Preferences.objects.update_or_create(user=user, defaults={"theme": "contrast" if data.get("value")=="yes" else "standard"})
     elif action in ("favorite", "inquiry", "comment"):
         pk = data.get("institution", "")
         school = Institution.objects.filter(pk=int(pk), published=True).first() if pk.isdecimal() and len(pk)<18 else None
