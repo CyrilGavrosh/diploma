@@ -26,3 +26,9 @@ from catalog.views import institution_detail
 urlpatterns += [path("api/institutions/<int:pk>/", institution_detail)]
 from catalog.accounts import account
 urlpatterns += [path("api/account/", account)]
+from catalog import office
+urlpatterns += [
+    path("api/office/<int:pk>/", office.office),
+    path("api/photos/<int:pk>/", office.photo),
+    path("api/preview/<int:pk>/", office.preview),
+]

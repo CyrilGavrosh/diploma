@@ -100,7 +100,7 @@ export default function InstitutionPage({ id }: { id: number }) {
             </button>
           </div>
         </div>
-        <Gallery website={b.website} id={id} />
+        <Gallery uploads={info.photos} website={b.website} id={id} />
       </section>
       <div className="anchors">
         {[

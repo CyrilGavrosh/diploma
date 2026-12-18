@@ -30,11 +30,12 @@ def catalog(request):
 @api_view(["GET"])
 def institution_detail(request, pk):
     from django.shortcuts import get_object_or_404
-    from .models import Institution, Admission
+    from .models import Institution, Admission, Photo
     school = get_object_or_404(Institution, pk=pk, published=True)
     admissions = Admission.objects.filter(program__institution=school,
         program__specialty__archived=False).order_by("-year", "program__specialty__name")
     return Response({
+        "photos": [{"src": f"/api/photos/{p.pk}/", "alt": p.alt} for p in Photo.objects.filter(building__institution=school).order_by("-pk")],
         "title": school.name, "source": school.source, "support": school.support,
         "updated": school.updated_at, "verified": school.verified_at,
         "reviews": list(school.comment_set.filter(status="published", parent=None)

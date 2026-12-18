@@ -52,6 +52,7 @@ def snapshot(request):
     inquiries = Inquiry.objects.filter(author=user).select_related("institution").prefetch_related(
         "message_set").order_by("-created_at")
     result["user"] = {
+        "schools": list(user.membership_set.filter(active=True).values("institution_id", "institution__name", "institution__short_name")),
         "verified": bool(user.email and EmailIdentity.objects.filter(user=user, verified=user.email.lower()).exists()),
         "id": user.pk, "username": user.username, "first_name": user.first_name,
         "last_name": user.last_name, "email": user.email,

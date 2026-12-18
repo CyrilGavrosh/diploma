@@ -1,4 +1,5 @@
 export type SiteDetails = {
+  photos: { src: string; alt: string }[];
   title: string;
   reviews: { text: string; created_at: string }[];
   source: string;

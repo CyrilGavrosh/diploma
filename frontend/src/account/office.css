@@ -1,0 +1,119 @@
+.office {
+  overflow-wrap: anywhere;
+  padding-bottom: 60px;
+}
+.officeTitle,
+.officePick,
+.coordinatePair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.officePick,
+.office details {
+  margin-top: 16px;
+  border-radius: 16px;
+  padding: 14px;
+  background: #f6f6fe;
+}
+.officePick button {
+  background: white;
+  color: var(--accent);
+  flex: none;
+}
+.office select,
+.office .fields > label input,
+.coordinatePair input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: var(--motion);
+  background: white;
+  appearance: auto;
+}
+.office select:hover,
+.office input:hover {
+  border-color: var(--accent);
+}
+.office select:focus,
+.office input:not([type="checkbox"]):focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  outline: none;
+}
+.office .welcome select {
+  margin-bottom: 10px;
+}
+.coordinatePair label {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  flex: 1;
+}
+.office summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+.office summary span {
+  display: inline-block;
+  font-size: 13px;
+  padding: 4px 10px;
+  color: var(--accent);
+  background: white;
+  border-radius: 20px;
+  margin: 4px;
+}
+.officeMessage {
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.office [role="alert"] {
+  padding: 14px;
+  background: #fff0ee;
+  color: var(--danger);
+  border-radius: 12px;
+}
+.office .panel h3 {
+  margin: 18px 0 8px;
+}
+.office .fields button.primary {
+  justify-self: end;
+}
+@media (max-width: 580px) {
+  .officePick,
+  .coordinatePair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .office .fields button.primary {
+    justify-self: stretch;
+  }
+  .office .dashboard aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .office .dashboard aside button {
+    font-size: 12px;
+    padding: 9px 4px;
+    min-width: 0;
+  }
+  .office aside svg {
+    width: 17px;
+    flex: none;
+  }
+  .office .welcome button {
+    padding: 10px;
+  }
+  .office .dashboard .panel {
+    padding: 14px;
+  }
+}

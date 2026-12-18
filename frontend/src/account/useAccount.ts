@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 export type Applicant = {
+  schools: {
+    institution_id: number;
+    institution__name: string;
+    institution__short_name: string;
+  }[];
   id: number;
   username: string;
   first_name: string;

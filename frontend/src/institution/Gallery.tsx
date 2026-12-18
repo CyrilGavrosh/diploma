@@ -4,12 +4,19 @@ import { photos } from "./photos";
 import CampusArt from "../components/CampusArt";
 export default function Gallery({
   website,
+  uploads = [],
   id,
 }: {
   website: string;
+  uploads?: { src: string; alt: string }[];
   id: number;
 }) {
-  const list = photos(website),
+  const list: {
+      src: string;
+      alt: string;
+      original?: string;
+      license?: string;
+    }[] = [...uploads, ...photos(website)],
     [index, select] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
   if (!list.length)
@@ -54,14 +61,22 @@ export default function Gallery({
         </button>
       </div>
       <figcaption>
-        Фото <a href={image.original}>Homoatrox</a>, 2019 ·{" "}
-        <a
-          href={
-            "https://creativecommons.org/licenses/by-sa/" + image.license + "/"
-          }
-        >
-          CC BY-SA {image.license}
-        </a>
+        {image.original && image.license ? (
+          <>
+            Фото <a href={image.original}>Homoatrox</a>, 2019 ·{" "}
+            <a
+              href={
+                "https://creativecommons.org/licenses/by-sa/" +
+                image.license +
+                "/"
+              }
+            >
+              CC BY-SA {image.license}
+            </a>
+          </>
+        ) : (
+          image.alt
+        )}
       </figcaption>
       <dialog className="lightbox" ref={modal} aria-label="Фотографии">
         <button

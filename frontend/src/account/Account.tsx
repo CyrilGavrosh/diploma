@@ -1,3 +1,4 @@
+import Office from "./Office";
 import { Field } from "../ui/Field";
 import { NewPassword, PasswordInput } from "./PasswordFields";
 import { useState, useEffect } from "react";
@@ -62,6 +63,7 @@ export default function Account() {
   return <Dashboard key={user.id} user={user} />;
 }
 function Dashboard({ user }: { user: Applicant }) {
+  const [personal, setPersonal] = useState(false);
   const [version, renew] = useState(0);
   const {
     data,
@@ -97,8 +99,15 @@ function Dashboard({ user }: { user: Applicant }) {
     }
     go(personal ? "top" : "results");
   }
+  if (user.schools?.length && !personal)
+    return <Office user={user} personal={() => setPersonal(true)} />;
   return (
     <main className="wrap cabinet">
+      {!!user.schools?.length && (
+        <button className="backAuth" onClick={() => setPersonal(false)}>
+          ← Кабинет представителя
+        </button>
+      )}
       <div className="welcome">
         <div>
           <small>Личный кабинет · Абитуриент</small>
