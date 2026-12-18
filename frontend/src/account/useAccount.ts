@@ -53,15 +53,32 @@ export function useAccount(
       const body =
         fields instanceof FormData ? fields : new URLSearchParams(fields);
       body.set("action", action);
-      const response = await fetch(
-        "/api/account/",
-        action
-          ? { method: "POST", headers: { "X-CSRFToken": token.current }, body }
-          : { cache: "no-store" },
-      );
+      if (!action || !token.current) {
+        const response = await fetch("/api/account/", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error("Session unavailable");
+        const current: Session = await response.json();
+        if (!current.csrf) throw new Error("Missing session token");
+        token.current = current.csrf;
+        set(current);
+        if (!action) return true;
+        if (current.user && (action === "login" || action === "register"))
+          return false;
+      }
+      const response = await fetch("/api/account/", {
+        method: "POST",
+        headers: { "X-CSRFToken": token.current },
+        body,
+        signal: AbortSignal.timeout(30000),
+      });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 401 || response.status === 403) set(undefined);
+        if (response.status === 401 || response.status === 403) {
+          token.current = "";
+          set(undefined);
+        }
         report(result.error || "Повторите попытку.");
         return false;
       }
@@ -69,7 +86,9 @@ export function useAccount(
       set(result);
       return true;
     } catch {
-      report("Ошибка соединения. Обновите страницу.");
+      report(
+        "Нет ответа от сервера. Проверьте соединение и повторите попытку.",
+      );
       return false;
     } finally {
       lock.current = false;

@@ -26,6 +26,7 @@ function useCatalogState() {
   function ask(mode: "login" | "register", pending?: number) {
     const state = page <= -2 ? history.state : { pending, from: page };
     account.report("");
+    if (!account.ready && !account.busy) void account.send("");
     nav(false);
     history.pushState(state, "", "/" + mode);
     setPage(mode === "login" ? -2 : -3);

@@ -162,12 +162,16 @@ export default function AuthPage({ signup }: { signup: boolean }) {
                   />
                 )}
                 {signup ? (
-                  <NewPassword disabled={busy || !ready} />
+                  <NewPassword disabled={busy} />
                 ) : (
                   <>
                     <PasswordInput current name="password" label="Пароль" />
-                    <button disabled={busy || !ready} className="primary">
-                      Войти
+                    <button disabled={busy} className="primary">
+                      {busy
+                        ? ready
+                          ? "Входим…"
+                          : "Проверяем соединение…"
+                        : "Войти"}
                     </button>
                   </>
                 )}
