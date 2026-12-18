@@ -1,0 +1,274 @@
+.adminPage .welcome small,
+.adminTabs,
+.adminTools,
+.adminLegend,
+.exportLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adminPage .welcome h1 {
+  margin-bottom: 0;
+}
+.adminPage .dashboard aside button {
+  padding: 12px;
+}
+.adminPage .dashboard aside svg,
+.adminTools svg {
+  width: 20px;
+  flex: none;
+}
+.adminMetrics,
+.adminCharts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.adminMetrics button {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  justify-content: start;
+  padding: 19px;
+  text-align: left;
+  background: #f6f6fe;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.adminMetrics button:nth-child(3n + 2) {
+  background: #edf9f6;
+}
+.adminMetrics button:nth-child(3n) {
+  background: #fff5e7;
+}
+.adminMetrics svg {
+  color: var(--accent);
+}
+.adminMetrics button:nth-child(3n + 2) svg {
+  color: #087957;
+}
+.adminMetrics button:nth-child(3n) svg {
+  color: #9e5400;
+}
+.adminMetrics button svg + svg {
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  width: 18px;
+}
+.adminMetrics strong {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.adminMetrics button:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.adminCharts {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+.adminCharts > div {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+}
+.adminPage .adminCharts h3 {
+  margin: 0 0 14px;
+}
+.adminLegend,
+.adminPlot {
+  font-size: 12px;
+  color: var(--muted);
+}
+.adminLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 4px;
+  margin-right: 4px;
+  background: var(--accent);
+}
+.adminPlot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  text-align: center;
+  background: repeating-linear-gradient(#edecf6 0 1px, transparent 1px 35px);
+}
+.adminPlot > div {
+  flex: 1;
+}
+.adminPlot > div > div {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 140px;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.adminPlot span {
+  width: 18%;
+  max-width: 12px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.adminLegend span:nth-child(2):before,
+.adminPlot span:nth-child(2) {
+  background: #159a7c;
+}
+.adminLegend span:nth-child(3):before,
+.adminPlot span:nth-child(3) {
+  background: #ed9d31;
+}
+.typeBar {
+  margin: 14px 0;
+  font-size: 14px;
+}
+.typeBar strong {
+  float: right;
+}
+.typeBar progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-top: 6px;
+  accent-color: var(--accent);
+}
+.adminTabs,
+.adminTools {
+  margin: 18px 0;
+}
+.adminTabs {
+  gap: 4px;
+}
+.adminTabs button {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 9px 11px;
+}
+.adminTabs button[aria-pressed="true"],
+.exportLink {
+  background: var(--tint);
+  color: var(--accent);
+}
+.adminTools {
+  justify-content: space-between;
+}
+.adminTools .inputShell {
+  flex: 1 1 190px;
+}
+.adminTools button.primary {
+  padding: 12px 18px;
+  margin-left: auto;
+}
+.adminRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 10px;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 15px;
+}
+.adminRow div {
+  flex: 1;
+  min-width: 0;
+}
+.adminRow span {
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 13px;
+  max-width: 45%;
+}
+.adminRow small {
+  font-weight: 500;
+  margin-top: 4px;
+}
+.adminPage .modInfo {
+  white-space: pre-wrap;
+}
+.adminChoices,
+.sheet {
+  overflow: auto;
+  max-height: 300px;
+}
+.adminPage .remove {
+  color: #a32240;
+}
+.exportLink {
+  padding: 12px;
+  border-radius: 12px;
+  width: fit-content;
+  font-weight: bold;
+}
+.sheet {
+  max-width: 100%;
+  font-size: 14px;
+}
+.sheet td,
+.sheet th {
+  min-width: 120px;
+  padding: 10px;
+  text-align: left;
+  background: #f8f8ff;
+}
+.sheet th {
+  position: sticky;
+  top: 0;
+  background: var(--tint);
+}
+@media (max-width: 1100px) {
+  .adminCharts {
+    grid-template-columns: 1fr;
+  }
+  .adminMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .adminPage .dashboard aside button {
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+  .adminPage .welcome h1 {
+    font-size: 24px;
+  }
+  .adminMetrics {
+    gap: 8px;
+  }
+  .adminMetrics button {
+    padding: 12px;
+    font-size: 12px;
+  }
+  .adminCharts > div {
+    padding: 10px;
+  }
+  .adminPlot {
+    font-size: 10px;
+  }
+  .adminRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .adminRow span {
+    max-width: 100%;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .adminRow svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .adminTools button.primary {
+    width: 100%;
+  }
+}

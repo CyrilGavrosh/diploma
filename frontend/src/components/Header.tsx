@@ -101,21 +101,29 @@ export default function Header() {
               <span>Избранное</span>
               {favs.length || ""}
             </button>
-            {!(user?.moderator && page === -1) && (
+            {!((user?.administrator || user?.moderator) && page === -1) && (
               <button
                 className="accountLink"
                 aria-label={
-                  user?.moderator
-                    ? "Модерация"
-                    : user
-                      ? "Личный кабинет"
-                      : "Войти"
+                  user?.administrator
+                    ? "Управление"
+                    : user?.moderator
+                      ? "Модерация"
+                      : user
+                        ? "Личный кабинет"
+                        : "Войти"
                 }
                 onClick={() => (user ? cabinet() : ask("login"))}
               >
                 {user?.moderator ? <ShieldCheck /> : <UserRound />}
                 <span>
-                  {user?.moderator ? "Модерация" : user ? "Кабинет" : "Войти"}
+                  {user?.administrator
+                    ? "Управление"
+                    : user?.moderator
+                      ? "Модерация"
+                      : user
+                        ? "Кабинет"
+                        : "Войти"}
                 </span>
               </button>
             )}

@@ -87,6 +87,7 @@ function useCatalogState() {
     setPage(id);
     window.scrollTo(0, 0);
   };
+  const [revision, updateCatalog] = useState(0);
   useEffect(() => {
     fetch("/api/catalog/")
       .then((r) => {
@@ -95,7 +96,7 @@ function useCatalogState() {
       })
       .then(set)
       .catch(() => fail(true));
-  }, []);
+  }, [revision]);
   useEffect(() => {
     document.body.classList.toggle("contrast", contrast);
   }, [contrast]);
@@ -172,6 +173,7 @@ function useCatalogState() {
     menu,
     nav,
     ...account,
+    refreshCatalog: () => updateCatalog((n) => n + 1),
     cabinet,
     contrast,
     access,

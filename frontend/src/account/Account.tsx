@@ -1,3 +1,4 @@
+import Administration from "../admin/Administration";
 import Moderation from "./Moderation";
 import Office from "./Office";
 import { Field } from "../ui/Field";
@@ -102,6 +103,7 @@ function Dashboard({ user }: { user: Applicant }) {
     }
     go(personal ? "top" : "results");
   }
+  if (user.administrator) return <Administration />;
   if (user.moderator) {
     if (mode === "office" && user.schools?.length)
       return <Office user={user} personal={() => switchMode("moderation")} />;
