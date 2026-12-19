@@ -89,11 +89,12 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
         ))}
       </div>
       <div className="cardActions">
-        <button onClick={() => open(id)}>
+        <button aria-label={"Подробнее — " + b.name} onClick={() => open(id)}>
           Подробнее <ArrowUpRight />
         </button>
         <button
           disabled={!selected && compare.length >= 3}
+          aria-label={(selected ? "Выбрано" : "Сравнить") + " — " + b.name}
           aria-pressed={selected}
           onClick={() => setCompare(toggle(compare, id))}
         >

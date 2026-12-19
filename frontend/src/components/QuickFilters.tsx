@@ -1,3 +1,4 @@
+import { focusTarget } from "../ui/focus";
 import {
   Accessibility,
   ArrowUpDown,
@@ -25,7 +26,10 @@ export default function QuickFilters() {
     <div className="quick" role="group" aria-label="Быстрые фильтры">
       <button
         aria-pressed={!kind && !features.length && !q && !city && !spec}
-        onClick={reset}
+        onClick={() => {
+          reset();
+          focusTarget(document.querySelector("#results h2"));
+        }}
       >
         <LayoutGrid />
         Все
@@ -55,7 +59,12 @@ export default function QuickFilters() {
         </button>
       ))}
       {(kind || features.length || q || city || spec) && (
-        <button onClick={reset}>
+        <button
+          onClick={() => {
+            reset();
+            focusTarget(document.querySelector("#results h2"));
+          }}
+        >
           <X />
           Сбросить
         </button>

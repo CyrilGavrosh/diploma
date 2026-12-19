@@ -1,3 +1,4 @@
+import { focusTarget } from "../ui/focus";
 import { useRef } from "react";
 import { Scale, X } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
@@ -8,16 +9,26 @@ export default function Comparison() {
   const buildings = data.items.filter((b) => compare.includes(b.institution));
   return (
     <>
-      <aside className="compare">
+      <aside aria-label="Сравнение учреждений" className="compare">
         <Scale />
-        <span>{compare.length} из 3</span>
+        <span role="status" aria-atomic="true">
+          <span className="srText">Для сравнения выбрано </span>
+          {compare.length} из 3
+        </span>
         <button
+          aria-haspopup="dialog"
           disabled={compare.length < 2}
           onClick={() => dialog.current?.showModal()}
         >
           {compare.length === 1 ? "Выберите ещё одно" : "Сравнить"}
         </button>
-        <button aria-label="Очистить сравнение" onClick={() => setCompare([])}>
+        <button
+          aria-label="Очистить сравнение"
+          onClick={() => {
+            setCompare([]);
+            focusTarget(document.querySelector("#results h2"));
+          }}
+        >
           <X />
         </button>
       </aside>
@@ -40,11 +51,14 @@ export default function Comparison() {
         </p>
         <div className="tableWrap" tabIndex={0}>
           <table>
+            <caption className="srText">Доступность корпусов</caption>
             <thead>
               <tr>
-                <th>Учреждение и корпус</th>
+                <th scope="col">Учреждение и корпус</th>
                 {data.features.map((f) => (
-                  <th key={f}>{f}</th>
+                  <th scope="col" key={f}>
+                    {f}
+                  </th>
                 ))}
               </tr>
             </thead>

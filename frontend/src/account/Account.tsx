@@ -55,7 +55,7 @@ export default function Account() {
   if (!user)
     return (
       <main className="wrap empty">
-        <h2>Личный кабинет</h2>
+        <h1>Личный кабинет</h1>
         <button className="primary" onClick={() => ask("login")}>
           Войти
         </button>
@@ -150,7 +150,9 @@ function Dashboard({ user }: { user: Applicant }) {
           </button>
         </aside>
         <section className="panel">
-          <h2>{tabs[tab][0]}</h2>
+          <h2 aria-live="polite" aria-atomic="true">
+            {tabs[tab][0]}
+          </h2>
           {tab === 0 && (
             <>
               {legacy.length > 0 && (

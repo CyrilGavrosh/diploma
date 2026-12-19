@@ -38,6 +38,7 @@ export default function CampusMap({
   const [missing, count] = useState(0);
   useEffect(() => {
     const map = L.map(ref.current!, {
+      zoomControl: false,
       scrollWheelZoom: false,
       zoomAnimation: motion,
       fadeAnimation: motion,
@@ -55,6 +56,9 @@ export default function CampusMap({
     tiles
       .on("tileerror", () => fail(true))
       .on("tileload", () => fail(false))
+      .addTo(map);
+    L.control
+      .zoom({ zoomInTitle: "Приблизить карту", zoomOutTitle: "Отдалить карту" })
       .addTo(map);
     const markers = L.layerGroup().addTo(map);
     const entries: { b: Building; pos: L.LatLngTuple }[] = [];
@@ -102,6 +106,18 @@ export default function CampusMap({
         })
           .bindTooltip(label)
           .addTo(markers);
+        const pin = marker.getElement();
+        const action = multi && map.getZoom() < 18 ? "Приблизить" : "Открыть";
+        pin?.setAttribute("aria-label", action + ". " + label.textContent);
+        pin?.addEventListener("keydown", (event) => {
+          if (event.key !== " " && event.key !== "Enter") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.repeat) return;
+          marker.fire("click", { latlng: pos });
+          if (multi && map.getZoom() === 18)
+            marker.getPopup()?.getElement()?.querySelector("button")?.focus();
+        });
         if (!multi)
           marker.on("click", () =>
             onBuilding ? onBuilding(b.id) : open(b.institution),
@@ -143,7 +159,12 @@ export default function CampusMap({
   }, [rows, motion]);
   return (
     <div>
-      <div className="map" ref={ref} aria-label="Карта корпусов" />
+      <div
+        role="region"
+        className="map"
+        ref={ref}
+        aria-label="Карта корпусов"
+      />
       {failed && (
         <p role="status">
           Не удалось загрузить карту. Адреса доступны в списке.

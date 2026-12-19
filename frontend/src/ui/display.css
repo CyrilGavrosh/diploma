@@ -687,3 +687,6 @@ body:has(.displayPanel[open])
     padding: 5px;
   }
 }
+html:has(.compare) {
+  scroll-padding-bottom: 10rem;
+}

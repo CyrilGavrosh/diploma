@@ -1,3 +1,5 @@
+import { focusTarget } from "../ui/focus";
+import { useRef } from "react";
 import { useAccount } from "../account/useAccount";
 import {
   useEffect,
@@ -61,6 +63,29 @@ function useCatalogState() {
                 location.pathname.match(/^\/institutions\/(\d+)\/?$/)?.[1] || 0,
               );
   const [page, setPage] = useState(route);
+  const previous = useRef(page);
+  useEffect(() => {
+    const changed = previous.current !== page;
+    previous.current = page;
+    const initial = document.activeElement;
+    const update = () => {
+      const heading = document.querySelector<HTMLElement>("main h1");
+      if (!heading) return;
+      document.title = heading.innerText.replace(/\s+/g, " ") + " — Шанс";
+      if (
+        changed &&
+        !location.hash &&
+        (document.activeElement === initial ||
+          document.activeElement === document.body)
+      )
+        focusTarget(heading);
+      observer.disconnect();
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { childList: true, subtree: true });
+    update();
+    return () => observer.disconnect();
+  }, [page]);
   useEffect(() => {
     const back = () => {
       account.report("");
@@ -130,7 +155,11 @@ function useCatalogState() {
       setPage(0);
     }
     nav(false);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    requestAnimationFrame(() =>
+      focusTarget(
+        document.querySelector(id === "results" ? "#results h2" : "main h1"),
+      ),
+    );
   };
   const demo = data?.items.some(
     (b) =>

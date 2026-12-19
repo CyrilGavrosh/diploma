@@ -34,6 +34,7 @@ export default function SearchHero() {
           </p>
         </div>
         <form
+          role="search"
           onSubmit={(e) => {
             e.preventDefault();
             go("results");
@@ -42,7 +43,7 @@ export default function SearchHero() {
           <label>
             <Search />
             <input
-              aria-label="Поиск"
+              aria-label="Поиск по названию или специальности"
               placeholder="Название или специальность"
               value={q}
               onChange={(e) => query(e.target.value)}
@@ -65,7 +66,7 @@ export default function SearchHero() {
           <button
             type="button"
             aria-expanded={extra}
-            aria-controls="extra-filters"
+            aria-controls={extra ? "extra-filters" : undefined}
             onClick={() => expand(!extra)}
           >
             <SlidersHorizontal />

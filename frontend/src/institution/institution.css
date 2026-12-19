@@ -34,7 +34,7 @@
   font-size: clamp(2.25rem, 4.6vw, 4.0625rem);
   margin: 14px 0;
 }
-.profile h3 {
+.profile .fullTitle {
   line-height: 1.32;
 }
 .profile p {
@@ -290,7 +290,7 @@
   .profile h1 {
     font-size: 2.5rem;
   }
-  .profile h3 {
+  .profile .fullTitle {
     font-size: 1.125rem;
   }
   .anchors {

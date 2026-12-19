@@ -62,6 +62,15 @@ export default function Header() {
           </a>
           <nav
             id="site-nav"
+            onBlur={(event) => {
+              if (
+                menu &&
+                event.relatedTarget instanceof Element &&
+                !event.currentTarget.contains(event.relatedTarget) &&
+                !event.relatedTarget.closest(".mobile")
+              )
+                nav(false);
+            }}
             aria-label="Основная навигация"
             className={menu ? "visible" : ""}
           >

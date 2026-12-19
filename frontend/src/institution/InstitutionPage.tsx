@@ -1,3 +1,4 @@
+import { focusTarget } from "../ui/focus";
 import Feedback from "../account/Feedback";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -65,7 +66,7 @@ export default function InstitutionPage({ id }: { id: number }) {
   const record = info.buildings.find((x) => x.id === b.id);
   const jump = (bid: number) => {
     choose(bid);
-    document.getElementById("access")?.scrollIntoView();
+    focusTarget(document.getElementById("access"));
   };
   return (
     <main className="wrap profile">
@@ -79,7 +80,9 @@ export default function InstitutionPage({ id }: { id: number }) {
             {b.city} · {b.kind}
           </span>
           <h1>{b.name}</h1>
-          <h3>{info.title !== b.name ? info.title : b.kind}</h3>
+          <p className="fullTitle">
+            {info.title !== b.name ? info.title : b.kind}
+          </p>
           <p>{b.description}</p>
           <div className="tools">
             {b.website.startsWith("https://") && (

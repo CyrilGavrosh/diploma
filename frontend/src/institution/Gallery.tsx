@@ -36,7 +36,8 @@ export default function Gallery({
         >
           <ChevronLeft />
         </button>
-        <span aria-live="polite">
+        <span aria-live="polite" aria-atomic="true">
+          <span className="srText">Фото. {image.alt}. </span>
           {index + 1} / {list.length}
         </span>
         <button

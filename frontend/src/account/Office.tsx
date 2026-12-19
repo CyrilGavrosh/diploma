@@ -203,7 +203,9 @@ function Workspace({ id, name }: { id: number; name: string }) {
       </aside>
       <section className="panel" aria-busy={busy}>
         <div className="officeTitle">
-          <h2>{title(tab)}</h2>
+          <h2 aria-live="polite" aria-atomic="true">
+            {title(tab)}
+          </h2>
           <button
             aria-label="Обновить"
             disabled={busy}

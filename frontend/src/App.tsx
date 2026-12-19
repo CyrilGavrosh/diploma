@@ -14,7 +14,9 @@ export default function App() {
   return (
     <CatalogProvider>
       <Header />
-      <Content />
+      <div id="content">
+        <Content />
+      </div>
       <DetailsDialog />
       <AccountError />
     </CatalogProvider>

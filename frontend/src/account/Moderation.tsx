@@ -137,7 +137,9 @@ export function ReviewQueue({ embedded = false }: { embedded?: boolean }) {
       ) : (
         <>
           <div className="officeTitle">
-            <h2>{history ? "История решений" : "Очередь заявок"}</h2>
+            <h2 aria-live="polite" aria-atomic="true">
+              {history ? "История решений" : "Очередь заявок"}
+            </h2>
             <button aria-label="Обновить" onClick={() => refresh((v) => v + 1)}>
               <RefreshCw />
             </button>

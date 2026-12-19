@@ -105,7 +105,9 @@ export default function Administration() {
         <section className="panel">
           {key !== "review" && (
             <div className="officeTitle">
-              <h2>{heading}</h2>
+              <h2 aria-live="polite" aria-atomic="true">
+                {heading}
+              </h2>
               <button
                 aria-label="Обновить раздел"
                 onClick={() => refresh((v) => v + 1)}

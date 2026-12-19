@@ -26,7 +26,10 @@ export default function Results() {
         <div className="heading">
           <h2>
             {saved ? "Избранное" : "Учреждения образования"}{" "}
-            <small aria-live="polite">{groups.length}</small>
+            <small role="status" aria-atomic="true">
+              <span className="srText">Найдено учреждений: </span>
+              {groups.length}
+            </small>
           </h2>
           <div className="tabs">
             <button aria-pressed={!map} onClick={() => showMap(false)}>
