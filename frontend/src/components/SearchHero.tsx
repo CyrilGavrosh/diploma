@@ -78,7 +78,7 @@ export default function SearchHero() {
       {extra && (
         <div className="filters" id="extra-filters">
           <div className="filterHeader">
-            <h3>Фильтры</h3>
+            <h2>Фильтры</h2>
             <button onClick={reset}>Сбросить</button>
           </div>
           <label>

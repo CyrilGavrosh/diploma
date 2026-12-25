@@ -39,6 +39,7 @@ export default function CampusMap({
   useEffect(() => {
     const map = L.map(ref.current!, {
       zoomControl: false,
+      trackResize: false,
       scrollWheelZoom: false,
       zoomAnimation: motion,
       fadeAnimation: motion,
@@ -73,6 +74,11 @@ export default function CampusMap({
       entries.push({ pos, b });
     }
     function draw() {
+      const active = document.activeElement;
+      const building =
+        active instanceof HTMLElement && map.getContainer().contains(active)
+          ? active.dataset.building
+          : undefined;
       markers.clearLayers();
       const groups: (typeof entries)[] = [];
       for (const item of entries) {
@@ -109,6 +115,11 @@ export default function CampusMap({
         const pin = marker.getElement();
         const action = multi && map.getZoom() < 18 ? "Приблизить" : "Открыть";
         pin?.setAttribute("aria-label", action + ". " + label.textContent);
+        if (pin) {
+          pin.dataset.building = String(b.id);
+          if (group.some((item) => String(item.b.id) === building))
+            pin.focus({ preventScroll: true });
+        }
         pin?.addEventListener("keydown", (event) => {
           if (event.key !== " " && event.key !== "Enter") return;
           event.preventDefault();
@@ -135,21 +146,41 @@ export default function CampusMap({
               onBuilding ? onBuilding(item.b.id) : open(item.b.institution);
             choices.append(button);
           }
-          marker.bindPopup(choices);
+          marker.bindPopup(choices, { closeButton: false });
+          choices.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              marker.closePopup();
+              pin?.focus();
+            }
+          });
+          const close = document.createElement("button");
+          close.textContent = "Закрыть список корпусов";
+          close.onclick = () => {
+            marker.closePopup();
+            pin?.focus();
+          };
+          choices.append(close);
         }
       }
     }
-    const observer = new ResizeObserver(() =>
-      map.invalidateSize({ animate: false }),
-    );
+    const fit = () => {
+      if (points.length)
+        map.fitBounds(points, {
+          padding: [52, 86],
+          maxZoom: onBuilding ? 18 : 14,
+          animate: false,
+        });
+    };
+    const observer = new ResizeObserver(() => {
+      const previous = map.getSize();
+      map.invalidateSize({ animate: false });
+      if (!previous.equals(map.getSize())) fit();
+    });
     observer.observe(ref.current!);
     map.on("zoomend", draw);
     count(rows.length - points.length);
-    if (points.length)
-      map.fitBounds(points, {
-        padding: [45, 45],
-        maxZoom: onBuilding ? 18 : 14,
-      });
+    fit();
     draw();
     return () => {
       observer.disconnect();

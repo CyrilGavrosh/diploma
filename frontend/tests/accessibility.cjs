@@ -20,6 +20,10 @@ async function run(browser) {
   await page.addInitScript({ path: require.resolve("axe-core/axe.min.js") });
   async function audit(name) {
     await page.waitForTimeout(200);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    assert(overflow <= 1, name + " overflow: " + overflow);
     const result = await page.evaluate(async () => {
       const report = await window.axe.run(document, {
         runOnly: {
@@ -95,6 +99,15 @@ async function run(browser) {
   await page.locator(".tabs button:last-child").press("Space");
   await page.waitForSelector(".leaflet-container");
   await audit("map");
+  const marker = page.locator(".leaflet-marker-icon").first();
+  await marker.focus();
+  assert.match(
+    await marker.getAttribute("aria-label"),
+    /^(Открыть|Приблизить)/,
+  );
+  await press("Equal");
+  await page.waitForTimeout(500);
+  await focused(".leaflet-marker-icon");
   await click(".tabs button:first-child");
   await click(".cardActions button:last-child");
   await page.locator(".cardActions button:last-child").nth(1).click();
@@ -109,6 +122,9 @@ async function run(browser) {
   await focused("main h1");
   await page.waitForSelector(".profile");
   await audit("institution");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await audit("mobile institution");
+  await page.setViewportSize({ width: 1280, height: 940 });
   await click(".feedback button");
   for (const path of [
     "login",

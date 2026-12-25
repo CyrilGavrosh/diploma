@@ -278,6 +278,7 @@ article:hover {
   background: var(--soft, #d9f6ec);
   color: var(--positive, #107463);
 }
+.filters h2,
 h3 button,
 h3 {
   font-size: 1.1875rem;
