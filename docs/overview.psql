@@ -1,0 +1,9 @@
+\pset pager off
+\conninfo
+SELECT string_agg(format('SELECT %L AS "Таблица", count(*) AS "Строк" FROM %I.%I',tablename,schemaname,tablename), ' UNION ALL ' ORDER BY tablename)
+FROM pg_tables WHERE schemaname='public'
+\gexec
+SELECT id, short_name, address FROM catalog_institution WHERE short_name <> '';
+\echo Для структуры таблицы введите
+\echo '\\d catalog_institution'
+\echo Для выхода введите '\\q'

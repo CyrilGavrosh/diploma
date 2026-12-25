@@ -12,7 +12,7 @@ RAMP = "В карточке организации указан пандус. У
 
 
 class Command(BaseCommand):
-    help = "Добавить две карточки учреждений Минска"
+    help = "Добавить учреждения Минска и дополнить их описания и контакты"
 
     @transaction.atomic
     def handle(self, **options):
@@ -65,3 +65,38 @@ class Command(BaseCommand):
                        ("Лингвистическое образование", "Для профиля с английским языком указан срок 3 года. Требования к поступающим уточните в комиссии."),
                        ("Цифровая лингвистика", "В перечне указаны иностранный язык, история Беларуси и русский или белорусский язык."),
                        ("Лингвистическое обеспечение межкультурной коммуникации", "Уточните доступные языковые сочетания и перечень испытаний для выбранного профиля.")], BSUFL)
+
+        self.enrich()
+
+    def enrich(self):
+        # Источники дополнительных сведений и контактов
+        # https://sheets.by/unp/100512938
+        # https://spisok.by/komp/iit-bguir-fakultet-kompyuternyh-tehnologiy-minsk
+        # https://eduexpo.by/spis/1/ino.html?ml=1
+        details = [
+            ("https://iit.bsuir.by/", "Институт информационных технологий БГУИР",
+             "Помимо высшего образования, в институте доступны переподготовка и повышение квалификации. "
+             "Если вы поступаете после колледжа, сообщите факультету код специальности из диплома. "
+             "Уточните, подходит ли он для сокращённой программы, какие экзамены предстоят и когда проходят очные сессии. "
+             "Для посещения занятий и подачи документов проверьте адреса отдельно — они различаются.",
+             "Общая почта института", "iit@bsuir.by"),
+            ("https://bsufl.by/", "Белорусский государственный университет иностранных языков",
+             "В БГУИЯ шесть факультетов. Четыре из них специализируются на английском, немецком, романских языках и китайском языке и культуре. "
+             "Ещё два направления подготовки представлены переводческим факультетом и факультетом межкультурных коммуникаций. "
+             "В университете изучают 24 иностранных языка. Среди профилизаций — синхронный перевод, речевые технологии и корпусная лингвистика. "
+             "Выбор второго языка зависит от программы. Уточните доступные сочетания в приёмной комиссии.",
+             "Приёмная комиссия", "abiturient@bsufl.by"),
+        ]
+        for site, name, extra, department, email in details:
+            school = Institution.objects.select_for_update().filter(name=name, website=site).first()
+            if not school:
+                continue
+            if extra not in school.description:
+                school.description = (school.description + " " + extra).strip()
+                school.save(update_fields=["description", "updated_at"])
+            contacts = Contact.objects.filter(institution=school)
+            if not contacts.filter(email__iexact=email).exists():
+                contact, _ = Contact.objects.get_or_create(institution=school, department=department, defaults={"email": email})
+                if not contact.email:
+                    contact.email = email
+                    contact.save(update_fields=["email"])
