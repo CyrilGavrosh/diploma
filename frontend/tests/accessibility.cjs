@@ -122,6 +122,8 @@ async function run(browser) {
   await focused("main h1");
   await page.waitForSelector(".profile");
   await audit("institution");
+  await page.locator(".programList summary").first().press("Enter");
+  await audit("program details");
   await page.setViewportSize({ width: 320, height: 740 });
   await audit("mobile institution");
   await page.setViewportSize({ width: 1280, height: 940 });
@@ -144,7 +146,7 @@ async function run(browser) {
   }
   for (const [user, n] of [
     ["applicant", 5],
-    ["office", 8],
+    ["office", 9],
     ["moderator", 2],
     ["admin", 10],
   ]) {

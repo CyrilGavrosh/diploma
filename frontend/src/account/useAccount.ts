@@ -19,6 +19,12 @@ export type Applicant = {
   favorites: number[];
   needs: string[];
   comments: {
+    replies: {
+      id: number;
+      signature: string;
+      text: string;
+      created_at: string;
+    }[];
     id: number;
     institution__name: string;
     status: string;

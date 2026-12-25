@@ -1,7 +1,8 @@
 import MailPage from "./account/MailPage";
 import Account from "./account/Account";
 import AuthPage from "./account/AuthPage";
-import InstitutionPage from "./institution/InstitutionPage";
+import { lazy, Suspense } from "react";
+const InstitutionPage = lazy(() => import("./institution/InstitutionPage"));
 import { useCatalog } from "./catalog/CatalogProvider";
 import Guide from "./components/Guide";
 import Comparison from "./components/Comparison";
@@ -29,7 +30,9 @@ function Content() {
     return <AuthPage key={page} signup={page === -3} />;
   if (page === -1) return <Account />;
   return page ? (
-    <InstitutionPage key={page} id={page} />
+    <Suspense fallback={<div role="status">Загружаем страницу…</div>}>
+      <InstitutionPage key={page} id={page} />
+    </Suspense>
   ) : (
     <>
       {" "}

@@ -12,6 +12,8 @@ import { photos } from "../institution/photos";
 import CampusArt from "./CampusArt";
 export default function InstitutionCard({ group }: { group: Building[] }) {
   const {
+    spec,
+    q,
     canApply,
     favs,
     favorite,
@@ -25,6 +27,15 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
   const b = group[0],
     id = b.institution;
   const photo = photos(b.website)[0];
+  const highlighted =
+    b.specialties.find((s) => s === spec) ||
+    b.specialties.find((s) =>
+      [s, ...(data?.profiles?.[id]?.[s] || [])]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+    ) ||
+    b.specialties[0];
   const selected = compare.includes(id);
   return (
     <article className="school">
@@ -71,7 +82,10 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
       </h3>
       <p>
         <BookOpen />
-        {b.specialties.join(" · ") || "Специальности уточняются"}
+        {highlighted || "Специальности уточняются"}
+        {b.specialties.length > 1 && (
+          <span className="moreDegrees">ещё {b.specialties.length - 1}</span>
+        )}
       </p>
       <div className="tags">
         {group.map((x) => (

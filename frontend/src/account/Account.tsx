@@ -1,3 +1,4 @@
+import { Timestamp } from "../institution/Reviews";
 import Administration from "../admin/Administration";
 import Moderation from "./Moderation";
 import Office from "./Office";
@@ -257,8 +258,16 @@ function Dashboard({ user }: { user: Applicant }) {
                 >
                   <strong>{c.institution__name}</strong>
                   <small>
-                    {date(c.created_at)} · {labels[c.status]}
+                    <Timestamp value={c.created_at} /> · {labels[c.status]}
                   </small>
+                  {c.replies.map((r) => (
+                    <div className="officialReply" key={r.id}>
+                      <b>{r.signature || "Ответ учреждения"}</b>
+                      <br />
+                      <Timestamp value={r.created_at} />
+                      <p>{r.text}</p>
+                    </div>
+                  ))}
                   <input type="hidden" name="id" value={c.id} />
                   <label>
                     Текст отзыва

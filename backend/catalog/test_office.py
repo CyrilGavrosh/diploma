@@ -137,3 +137,23 @@ class OfficeTests(TestCase):
         self.school.refresh_from_db()
         self.assertEqual(self.school.description, "Another edit")
         self.assertEqual(self.client.get(url).json()["reviews"][0]["author__username"], self.staff.username)
+
+    def test_official_reply(self):
+        from .models import Comment
+        author = User.objects.create(username="privateLogin")
+        review = Comment.objects.create(author=author, institution=self.school, text="Есть ли лифт?", status="published")
+        public = f"/api/institutions/{self.school.pk}/"
+        payload = dict(action="reviewReply", review=review.pk, text="В первом корпусе", signature="Анна, приёмная комиссия")
+        other = Institution.objects.exclude(pk=self.school.pk).first()
+        foreign = Comment.objects.create(author=author, institution=other, text="Другой вуз", status="published")
+        self.assertEqual(self.client.post(self.url, dict(payload, review=foreign.pk)).status_code, 400)
+        self.assertEqual(self.client.post(self.url, payload).status_code, 200)
+        self.assertEqual(self.client.post(self.url, payload).status_code, 400)
+        self.assertEqual(self.client.get(public).json()["reviews"][0]["replies"], [])
+        Comment.objects.filter(parent=review).update(status="published")
+        entry = self.client.get(public).json()["reviews"][0]
+        self.assertEqual(entry["replies"][0]["signature"], payload["signature"])
+        self.assertNotIn(author.username, str(entry))
+        review.status = "deleted"
+        review.save()
+        self.assertEqual(self.client.get(public).json()["reviews"], [])

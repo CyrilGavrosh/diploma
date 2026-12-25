@@ -100,3 +100,32 @@ class Command(BaseCommand):
                 if not contact.email:
                     contact.email = email
                     contact.save(update_fields=["email"])
+
+        # Набор 2026. Языковые сочетания относятся к профилям, а не к отдельным специальностям.
+        # https://blog.100ct.by/postupit-v-mglu-vse-ob-universitete-2
+        # https://t.me/s/bsuir_official/15844
+        school = Institution.objects.get(name=details[1][1])
+        if school.source == "https://adbor.by/profnav/education/bsufl":
+            school.source = "https://blog.100ct.by/postupit-v-mglu-vse-ob-universitete-2"
+            school.save(update_fields=["source", "updated_at"])
+        specialty, _ = Specialty.objects.get_or_create(name="Современные иностранные языки")
+        program, _ = Program.objects.get_or_create(institution=school, specialty=specialty)
+        Admission.objects.get_or_create(program=program, year=2026, mode=StudyMode.objects.get_or_create(name="Дневная")[0],
+            defaults={"requirements": "Иностранный язык по профилю, история Беларуси и русский или белорусский язык."})
+        admissions = Admission.objects.filter(year=2026, program__institution=school)
+        for title, months, profiles in [
+            ("Современные иностранные языки", 48, "Английский и второй иностранный. Китайский, испанский, французский или немецкий в паре с английским."),
+            ("Переводческое дело", 54, "Английский и второй иностранный. Китайский или арабский в паре с английским."),
+            ("Цифровая лингвистика", 48, "Английский или немецкий язык."),
+            ("Лингвистическое обеспечение межкультурной коммуникации", 54, "Английский и второй иностранный язык."),
+            ("Лингвистическое образование", 36, "Английский или немецкий язык. Сокращённая программа после колледжа."),
+        ]:
+            rows = admissions.filter(program__specialty__name=title)
+            if title == "Лингвистическое образование" and not rows.filter(mode__name="Заочная").exists():
+                rows.filter(mode__name="Дневная", requirements__startswith="Для профиля с английским языком указан срок").update(
+                    mode=StudyMode.objects.get_or_create(name="Заочная")[0],
+                    requirements="Внутренние испытания по письменной и устной практике иноязычной речи.")
+            rows.filter(months=None, profiles="").update(months=months, profiles=profiles)
+        for title, months in [("Программная инженерия", 36), ("Компьютерная инженерия", 48)]:
+            Admission.objects.filter(program__institution__name=details[0][1], year=2026, mode__name="Заочная",
+                program__specialty__name=title, months=None).update(months=months)

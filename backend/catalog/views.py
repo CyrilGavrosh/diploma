@@ -11,7 +11,14 @@ def catalog(request):
     if len(features) > 25:
         return Response({"detail": "Слишком много условий"}, status=400)
     rows = search(params.get("city"), params.get("specialty"), features)
+    from .models import Admission
+    profiles = {}
+    for school, specialty, profile in Admission.objects.filter(
+            program__institution__published=True, program__specialty__archived=False
+    ).exclude(profiles="").values_list("program__institution_id", "program__specialty__name", "profiles"):
+        profiles.setdefault(school, {}).setdefault(specialty, []).append(profile)
     return Response({
+        "profiles": profiles,
         "featureIds": dict(Feature.objects.values_list("name", "id")),
         "features": list(Feature.objects.order_by("name").values_list("name", flat=True)),
         "cities": list(search().order_by("location__name").values_list("location__name", flat=True).distinct()),
@@ -38,14 +45,25 @@ def institution_detail(request, pk):
         "photos": [{"src": f"/api/photos/{p.pk}/", "alt": p.alt} for p in Photo.objects.filter(building__institution=school).order_by("-pk")],
         "title": school.name, "source": school.source, "support": school.support,
         "updated": school.updated_at, "verified": school.verified_at,
-        "reviews": list(school.comment_set.filter(status="published", parent=None)
-                        .order_by("-created_at").values("text", "created_at")),
+        "reviews": public_reviews(school),
         "contacts": list(school.contact_set.values("department", "phone", "email", "hours")),
         "documents": list(school.document_set.filter(current=True).values("title","url","number","adopted")),
-        "admissions": list(admissions.values("program__specialty__name","mode__name","year","requirements")),
+        "admissions": list(admissions.values("program__specialty__name","mode__name","year","requirements","months","profiles")),
         "buildings": [{
             "id": b.id, "label": b.name, "dormitory": b.dormitory,
             "evidence": {c.feature.name: {"notes": c.notes, "source": c.source,
                 "checked": c.checked_on} for c in b.condition_set.all()}
         } for b in school.building_set.prefetch_related("condition_set__feature").order_by("id")],
     })
+
+def public_reviews(school, office=False):
+    from collections import defaultdict
+    replies = defaultdict(list)
+    comments = school.comment_set
+    children = comments.filter(parent__isnull=False).exclude(status="deleted")
+    if not office:
+        children = children.filter(status="published")
+    for row in children.order_by("created_at").values("parent_id", "id", "signature", "text", "created_at", "status"):
+        replies[row.pop("parent_id")].append(row)
+    parents = comments.filter(status="published", parent=None).order_by("-created_at")
+    return [dict(row, replies=replies[row["id"]]) for row in parents.values("id", "text", "created_at")]

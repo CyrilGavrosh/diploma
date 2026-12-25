@@ -142,6 +142,17 @@ def decide(pk, moderator, decision, notes=""):
 
 def submit(request, school):
     data = request.POST
+    if data.get("action") == "reviewReply":
+        parent = school.comment_set.select_for_update().get(
+            pk=int(data["review"]), parent=None, status="published")
+        text = data.get("text", "").strip()
+        signature = data.get("signature", "").strip()
+        if not 1 <= len(signature) <= 80 or not 1 <= len(text) <= 3000:
+            raise ValidationError("Укажите подпись и ответ до 3000 символов.")
+        if school.comment_set.filter(parent=parent, status__in=["pending","published"]).exists():
+            raise ValidationError("На этот отзыв уже ответили.")
+        school.comment_set.create(parent=parent, author=request.user, text=text, signature=signature)
+        return
     if data.get("action") == "reply":
         inquiry = school.inquiry_set.select_for_update().get(pk=int(data["thread"]))
         status = data["status"]
@@ -194,7 +205,9 @@ def office(request, pk):
         return error(" ".join(exc.messages))
     except (KeyError, ValueError, ObjectDoesNotExist, IntegrityError, OverflowError):
         return error("Проверьте выбранную запись и обновите страницу.")
+    from .views import public_reviews
     return JsonResponse({
+        "reviews": public_reviews(school, office=True),
         "csrf": get_token(request),
         "rows": {k: [snapshot(obj, fields) for obj in records(school, k).order_by("pk")]
                  for k, (_, fields) in EDITORS.items()},

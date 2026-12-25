@@ -1,3 +1,6 @@
+import { Reviews } from "../institution/Reviews";
+import type { SiteDetails } from "../institution/types";
+import { MessageSquare } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   Building2,
@@ -26,13 +29,15 @@ const menu = [
   ["access", "Доступность", Accessibility],
   ["photo", "Фотографии", Images],
   ["threads", "Обращения", Inbox],
+  ["reviews", "Отзывы", MessageSquare],
   ["history", "Мои заявки", History],
 ] as const;
 type Section = (typeof menu)[number][0];
-type Kind = Exclude<Section, "threads" | "history">;
+type Kind = Exclude<Section, "reviews" | "threads" | "history">;
 type Row = { id: number; [key: string]: string | number | boolean | number[] };
 type Option = { id: number; name: string };
 type Data = {
+  reviews: SiteDetails["reviews"];
   csrf: string;
   rows: Record<Kind, Row[]>;
   cities: Option[];
@@ -138,9 +143,11 @@ function Workspace({ id, name }: { id: number; name: string }) {
       load(result);
       if (body)
         tell(
-          body.has("thread")
-            ? "Обращение обновлено."
-            : "Заявка №" + result.history[0].id + " отправлена на модерацию.",
+          body.has("review")
+            ? "Ответ передан на модерацию."
+            : body.has("thread")
+              ? "Обращение обновлено."
+              : "Заявка №" + result.history[0].id + " отправлена на модерацию.",
         );
       return true;
     } catch {
@@ -218,7 +225,40 @@ function Workspace({ id, name }: { id: number; name: string }) {
         {note && <p role="status">{note}</p>}
         {!data && busy && <p>Загружаем данные…</p>}
         {data &&
-          (tab === "threads" ? (
+          (tab === "reviews" ? (
+            <>
+              {!data.reviews.length && <p>Пока нет опубликованных отзывов.</p>}
+              {data.reviews.map((r) => (
+                <div key={r.id}>
+                  <Reviews reviews={[r]} name={name} office />
+                  {!r.replies.some(
+                    (x) => x.status === "pending" || x.status === "published",
+                  ) && (
+                    <form className="fields" onSubmit={submit}>
+                      <input type="hidden" name="action" value="reviewReply" />
+                      <input type="hidden" name="review" value={r.id} />
+                      <label>
+                        Публичная подпись
+                        <input
+                          name="signature"
+                          required
+                          maxLength={80}
+                          placeholder="Имя и должность"
+                        />
+                      </label>
+                      <label>
+                        Ответ на отзыв
+                        <textarea name="text" required maxLength={3000} />
+                      </label>
+                      <button className="primary" disabled={busy}>
+                        Отправить на модерацию
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ))}
+            </>
+          ) : tab === "threads" ? (
             <InboxList data={data} busy={busy} submit={submit} />
           ) : tab === "history" ? (
             <HistoryList

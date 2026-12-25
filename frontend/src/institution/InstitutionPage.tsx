@@ -1,4 +1,6 @@
 import { focusTarget } from "../ui/focus";
+import Programs from "./Programs";
+import { Reviews } from "./Reviews";
 import Feedback from "../account/Feedback";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -7,7 +9,6 @@ import {
   MapPin,
   ExternalLink,
   Phone,
-  GraduationCap,
   ArrowUpRight,
 } from "lucide-react";
 import { useCatalog } from "../catalog/CatalogProvider";
@@ -83,7 +84,16 @@ export default function InstitutionPage({ id }: { id: number }) {
           <p className="fullTitle">
             {info.title !== b.name ? info.title : b.kind}
           </p>
-          <p>{b.description}</p>
+          <div className="facts">
+            <a href="#courses">Специальности · {b.specialties.length}</a>
+            <a href="#locations">Адреса · {rows.length}</a>
+          </div>
+          {b.description && (
+            <details className="bio">
+              <summary>Об учреждении</summary>
+              <p>{b.description}</p>
+            </details>
+          )}
           <div className="tools">
             {b.website.startsWith("https://") && (
               <a
@@ -108,11 +118,16 @@ export default function InstitutionPage({ id }: { id: number }) {
         </div>
         <Gallery uploads={info.photos} website={b.website} id={id} />
       </section>
-      <div className="anchors">
+      <div
+        role="navigation"
+        className="anchors"
+        aria-label="Разделы учреждения"
+      >
         {[
           ["courses", "Специальности"],
           ["locations", "Корпуса и карта"],
           ["access", "Доступность"],
+          ["reviews", "Отзывы"],
           ["contacts", "Контакты"],
         ].map(([key, title]) => (
           <a key={key} href={"#" + key}>
@@ -120,38 +135,7 @@ export default function InstitutionPage({ id }: { id: number }) {
           </a>
         ))}
       </div>
-      <section id="courses">
-        <h2>
-          Специальности <small>{b.specialties.length}</small>
-        </h2>
-        <p>
-          Выборка программ учреждения. Место занятий и условия нового набора
-          уточняйте в приёмной комиссии.
-        </p>
-        <div className="courses">
-          {b.specialties.map((s) => (
-            <div key={s}>
-              <GraduationCap />
-              <h3>{s}</h3>
-              {info.admissions
-                .filter((a) => a.program__specialty__name === s)
-                .map((a) => (
-                  <div key={a.mode__name + a.year}>
-                    <strong>
-                      {a.mode__name} форма · {a.year}
-                    </strong>
-                    <p>{a.requirements}</p>
-                  </div>
-                ))}
-            </div>
-          ))}
-        </div>
-        {info.source.startsWith("https://") && (
-          <a className="source" href={info.source}>
-            Источник сведений о программах <ExternalLink />
-          </a>
-        )}
-      </section>
+      <Programs info={info} names={b.specialties} />
       <section id="locations">
         <h2>Корпуса и карта</h2>
         <p>Выберите адрес, чтобы увидеть условия именно в этом здании.</p>
@@ -196,18 +180,13 @@ export default function InstitutionPage({ id }: { id: number }) {
       {record && (
         <AccessPanel building={b} info={record} features={data.features} />
       )}
-      {canApply && <Feedback id={id} title={b.name} />}
-      {info.reviews?.length > 0 && (
-        <section id="reviews">
-          <h2>Отзывы</h2>
-          {info.reviews.map((review, i) => (
-            <article key={i}>
-              <small>{date(review.created_at)}</small>
-              <p>{review.text}</p>
-            </article>
-          ))}
-        </section>
-      )}
+      <section id="reviews">
+        <h2>
+          Отзывы <small>{info.reviews.length}</small>
+        </h2>
+        <Reviews reviews={info.reviews} name={b.name} />
+        {canApply && <Feedback id={id} title={b.name} />}
+      </section>
       <section id="contacts">
         <h2>Контакты и проживание</h2>
         <div className="courses">

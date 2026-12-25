@@ -92,7 +92,7 @@ class AccountTests(TestCase):
         self.assertEqual(Client().get(url).json()["reviews"], [])
         Comment.objects.update(status="published")
         review = Client().get(url).json()["reviews"][0]
-        self.assertEqual(set(review), {"text", "created_at"})
+        self.assertEqual(set(review), {"id", "text", "created_at", "replies"})
         self.post("edit", id=Comment.objects.get().id, text="Правка")
         self.assertEqual(Client().get(url).json()["reviews"], [])
 

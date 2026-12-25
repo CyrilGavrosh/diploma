@@ -28,6 +28,8 @@ const labels: Record<string, string> = {
   program: "Программа",
   mode: "Форма обучения",
   year: "Год",
+  months: "Срок обучения в месяцах",
+  profiles: "Профили обучения",
   requirements: "Требования",
   region: "Регион",
   number: "Номер документа",

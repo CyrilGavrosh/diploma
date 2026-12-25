@@ -132,6 +132,8 @@ class Program(m.Model):
 
 
 class Admission(m.Model):
+    months = m.PositiveSmallIntegerField(null=True, blank=True)
+    profiles = m.TextField(blank=True)
     program = ref(Program)
     mode = ref(StudyMode)
     year = m.PositiveSmallIntegerField()
@@ -238,6 +240,7 @@ def state(*names):
 
 
 class Comment(Event):
+    signature = m.CharField(max_length=80, blank=True)
     institution = ref(Institution)
     parent = ref("self", null=True, blank=True)
     text = m.TextField()

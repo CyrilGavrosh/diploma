@@ -125,7 +125,15 @@ function useCatalogState() {
           (!city || city === b.city) &&
           (!spec || b.specialties.includes(spec)) &&
           features.every((x) => b.conditions[x] === true) &&
-          [b.kind, b.fullName, b.name, b.city, b.address, ...b.specialties]
+          [
+            b.kind,
+            b.fullName,
+            b.name,
+            b.city,
+            b.address,
+            ...b.specialties,
+            ...Object.values(data.profiles?.[b.institution] || {}).flat(),
+          ]
             .join(" ")
             .toLowerCase()
             .includes(q.trim().toLowerCase()),

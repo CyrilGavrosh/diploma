@@ -51,7 +51,7 @@ RESOURCES = {
     "programs": (m.Program, "institution specialty buildings", "institution__name specialty__name"),
     "admissions": (
         m.Admission,
-        "program mode year requirements",
+        "program mode year months profiles requirements",
         "program__specialty__name program__institution__name",
     ),
     "fields": (m.FieldOfStudy, "name", "name"),
@@ -242,6 +242,8 @@ def detail(key, obj):
         )
     if key == "comments":
         content = f"{obj.institution} · {obj.text}"
+        if obj.parent_id:
+            content = f"{obj.institution} · Отзыв «{obj.parent.text}»\nОтвет от {obj.signature} · {obj.text}"
     if key == "complaints":
         content = f"{obj.reason}\n{obj.comment.text}"
     return content

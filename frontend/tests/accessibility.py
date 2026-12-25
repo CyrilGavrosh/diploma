@@ -37,6 +37,10 @@ with tempfile.TemporaryDirectory() as tmp:
     Membership.objects.create(user=users["office"],institution=school,active=True)
     Proposal.objects.create(author=users["office"],institution=school,status="submitted",
                             changes={"kind":"contact","id":0,"values":{"department":"Приёмная комиссия","phone":"123"}})
+    from catalog.models import Comment
+    review = Comment.objects.create(author=users["applicant"],institution=school,text="Как пройти в корпус?",status="published")
+    Comment.objects.create(parent=review,author=users["office"],institution=school,signature="Приёмная комиссия",text="Через главный вход.",status="published")
+    Comment.objects.create(author=users["applicant"],institution=school,text="Второй отзыв",status="published")
     Inquiry.objects.create(author=users["applicant"],institution=school,subject="Доступный вход")
     with make_server("127.0.0.1",0,get_wsgi_application()) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()

@@ -59,7 +59,13 @@ def snapshot(request):
         return JsonResponse(result)
     role = role_for(user)
     prefs = Preferences.objects.get_or_create(user=user)[0]
-    comments = Comment.objects.filter(author=user).exclude(status="deleted").order_by("-created_at")
+    comments = Comment.objects.filter(author=user, parent=None).exclude(status="deleted").order_by("-created_at")
+    reviews = list(comments.values("id", "institution__name", "text", "status", "created_at")) if role == "applicant" else []
+    threads = {row["id"]: row.setdefault("replies", []) for row in reviews}
+    if threads:
+        for reply in Comment.objects.filter(parent_id__in=threads, status="published", parent__status="published",
+                institution__published=True).values("parent_id", "signature", "text", "created_at", "id").order_by("created_at"):
+            threads[reply.pop("parent_id")].append(reply)
     inquiries = Inquiry.objects.filter(author=user).select_related("institution").prefetch_related(
         "message_set").order_by("-created_at")
     result["user"] = {
@@ -74,7 +80,7 @@ def snapshot(request):
                           .values_list("institution_id", flat=True)) if role == "applicant" else [],
         "needs": list(prefs.needs.values_list("name", flat=True)) if role == "applicant" and prefs.consent_at else [],
         "display": {key: getattr(prefs,key) for key in DisplaySettings.Meta.fields},
-        "comments": list(comments.values("id", "institution__name", "text", "status", "created_at")) if role == "applicant" else [],
+        "comments": reviews,
         "inquiries": [{
             "id": item.pk, "name": item.institution.name, "subject": item.subject,
             "status": item.status, "created_at": item.created_at,
@@ -227,7 +233,7 @@ def account(request):
                     Message.objects.create(author=user, inquiry=inquiry, text=body)
     elif action in ("edit", "delete"):
         pk = data.get("id", "")
-        comment = Comment.objects.filter(author=user, pk=int(pk)).exclude(status="deleted").first() if pk.isdecimal() and len(pk)<18 else None
+        comment = Comment.objects.filter(author=user, parent=None, pk=int(pk)).exclude(status="deleted").first() if pk.isdecimal() and len(pk)<18 else None
         if not comment:
             return error("Комментарий не найден.", 404)
         body = data.get("text", "").strip()
