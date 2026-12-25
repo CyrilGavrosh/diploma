@@ -7,3 +7,4 @@ import "./src/cards.css";
 import "./src/institution/institution.css";
 import "./src/ui/controls.css";
 import "./src/ui/display.css";
+import "./src/ui/system.css";

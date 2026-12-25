@@ -71,7 +71,32 @@ async function run(browser) {
   await press("Tab");
   await focused(".tabs button:first-child");
   await page.locator(".hero [aria-expanded]").press("Space");
+  await focused("#extra-filters h2");
   await audit("filters");
+  const mode = page.locator(".filterGrid select").last();
+  await page.fill(".hero input", "Аналитика Минск");
+  await mode.selectOption({ label: "Заочная" });
+  await page.waitForSelector("#results .empty");
+  await mode.selectOption({ label: "Дневная" });
+  await page.waitForSelector(".school");
+  assert.equal(await page.locator(".school").count(), 1);
+  await click(".filterHeader button");
+  await press("Escape");
+  await focused(".hero [aria-expanded]");
+  await page.fill(".hero input", "Минск Альфа");
+  await page.locator(".quick button").filter({ hasText: "Лифт" }).click();
+  await page
+    .locator(".quick button")
+    .filter({ hasText: "Доступный вход" })
+    .click();
+  await page.waitForSelector("#results .empty");
+  await audit("conditions split across buildings");
+  await click(".empty button");
+  await focused("#results h2");
+  assert.equal(await page.locator(".school").count(), 1);
+  await click(".resetAll");
+  await click(".adjust");
+  await focused("#extra-filters h2");
   await page.setViewportSize({ width: 320, height: 740 });
   await audit("mobile filters");
   await page.locator("header .mobile").press("Enter");

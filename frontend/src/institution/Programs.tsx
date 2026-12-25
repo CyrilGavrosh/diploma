@@ -1,3 +1,4 @@
+import { words, normalize } from "../catalog/match";
 import { useState } from "react";
 import { ChevronDown, Search, GraduationCap, ExternalLink } from "lucide-react";
 import type { SiteDetails } from "./types";
@@ -21,17 +22,14 @@ export default function Programs({
   info: SiteDetails;
   names: string[];
 }) {
-  const { spec, q } = useCatalog();
+  const { spec, groups, matches, mode: catalogMode, page } = useCatalog();
   const options = Array.from(new Set(info.admissions.map((a) => a.mode__name)));
-  const [mode, setMode] = useState("");
-  const [query, search] = useState(() =>
-    names.includes(spec)
-      ? spec
-      : [...names, ...info.admissions.map((a) => a.profiles)].some((n) =>
-            n.toLowerCase().includes(q.trim().toLowerCase()),
-          )
-        ? q.trim()
-        : "",
+  const current = groups.find((g) => g[0].institution === page)?.[0];
+  const [mode, setMode] = useState(
+    current && options.includes(catalogMode) ? catalogMode : "",
+  );
+  const [query, search] = useState(
+    current ? spec || matches.get(current.id)?.needed.join(" ") || "" : "",
   );
   const list = names
     .map((name) => ({
@@ -45,10 +43,11 @@ export default function Programs({
     .filter(
       ({ name, rows }) =>
         (!mode || rows.length) &&
-        [name, ...rows.map((a) => a.profiles)]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+        words(query).every((t) =>
+          normalize([name, ...rows.map((a) => a.profiles)].join(" ")).includes(
+            t,
+          ),
+        ),
     );
   return (
     <section id="courses">

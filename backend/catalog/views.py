@@ -11,14 +11,23 @@ def catalog(request):
     if len(features) > 25:
         return Response({"detail": "Слишком много условий"}, status=400)
     rows = search(params.get("city"), params.get("specialty"), features)
-    from .models import Admission
+    from .models import Admission, Program
+    locations = {}
+    for school, specialty, building in Program.objects.filter(
+            institution__published=True, specialty__archived=False, buildings__isnull=False
+    ).values_list("institution_id", "specialty__name", "buildings__pk"):
+        locations.setdefault(school, {}).setdefault(specialty, []).append(building)
     profiles = {}
-    for school, specialty, profile in Admission.objects.filter(
+    courses = {}
+    for school, specialty, profile, mode in Admission.objects.filter(
             program__institution__published=True, program__specialty__archived=False
-    ).exclude(profiles="").values_list("program__institution_id", "program__specialty__name", "profiles"):
+    ).values_list("program__institution_id", "program__specialty__name", "profiles", "mode__name").distinct():
+        courses.setdefault(school, []).append(dict(name=specialty, profile=profile, mode=mode))
+        if not profile:
+            continue
         profiles.setdefault(school, {}).setdefault(specialty, []).append(profile)
     return Response({
-        "profiles": profiles,
+        "profiles": profiles, "courses": courses, "locations": locations,
         "featureIds": dict(Feature.objects.values_list("name", "id")),
         "features": list(Feature.objects.order_by("name").values_list("name", flat=True)),
         "cities": list(search().order_by("location__name").values_list("location__name", flat=True).distinct()),

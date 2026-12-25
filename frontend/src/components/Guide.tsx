@@ -4,7 +4,7 @@ export default function Guide() {
   const { canApply, user, ask, go, open, only, showMap, reset } = useCatalog();
   return (
     <>
-      <section className="guide">
+      <section className="guide" id="guide">
         <h2>Как выбрать место учёбы</h2>
         <div>
           <section>

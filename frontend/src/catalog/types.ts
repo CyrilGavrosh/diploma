@@ -14,6 +14,8 @@ export type Building = {
   conditions: Record<string, boolean | null>;
 };
 export type Catalog = {
+  locations: Record<number, Record<string, number[]>>;
+  courses: Record<number, { name: string; mode: string; profile: string }[]>;
   profiles: Record<number, Record<string, string[]>>;
   items: Building[];
   features: string[];

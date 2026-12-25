@@ -18,7 +18,7 @@ import AccessPanel from "./AccessPanel";
 import { date, type SiteDetails } from "./types";
 
 export default function InstitutionPage({ id }: { id: number }) {
-  const { canApply, data, error, go, open, favs, favorite, toggle } =
+  const { groups, canApply, data, error, go, open, favs, favorite, toggle } =
     useCatalog();
   const [info, set] = useState<SiteDetails>(),
     [failed, fail] = useState(false),
@@ -50,7 +50,10 @@ export default function InstitutionPage({ id }: { id: number }) {
     if (info && data && location.hash)
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [info, data]);
-  const b = rows.find((x) => x.id === active) || rows[0];
+  const b =
+    rows.find((x) => x.id === active) ||
+    groups.find((g) => g[0].institution === id)?.[0] ||
+    rows[0];
   if (failed || error || (data && !b))
     return (
       <main className="wrap">

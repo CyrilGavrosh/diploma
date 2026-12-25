@@ -12,8 +12,10 @@ import { photos } from "../institution/photos";
 import CampusArt from "./CampusArt";
 export default function InstitutionCard({ group }: { group: Building[] }) {
   const {
+    matches,
+    features,
     spec,
-    q,
+    mode,
     canApply,
     favs,
     favorite,
@@ -27,15 +29,7 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
   const b = group[0],
     id = b.institution;
   const photo = photos(b.website)[0];
-  const highlighted =
-    b.specialties.find((s) => s === spec) ||
-    b.specialties.find((s) =>
-      [s, ...(data?.profiles?.[id]?.[s] || [])]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
-    ) ||
-    b.specialties[0];
+  const highlighted = matches.get(b.id)?.names[0] || b.specialties[0];
   const selected = compare.includes(id);
   return (
     <article className="school">
@@ -75,11 +69,15 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
           </a>
         </small>
       )}
+      <small className="schoolType">{b.kind}</small>
       <h3>
         <button onClick={() => open(id)}>
           {photo ? b.name : b.kind + " «" + b.name + "»"}
         </button>
       </h3>
+      {b.fullName !== b.name && (
+        <div className="officialName">{b.fullName}</div>
+      )}
       <p>
         <BookOpen />
         {highlighted || "Специальности уточняются"}
@@ -87,10 +85,29 @@ export default function InstitutionCard({ group }: { group: Building[] }) {
           <span className="moreDegrees">ещё {b.specialties.length - 1}</span>
         )}
       </p>
+      {features.length > 0 && (
+        <strong className="matchNote">
+          <Check />
+          Все выбранные условия в одном корпусе
+        </strong>
+      )}
+      {(spec || mode || !!matches.get(b.id)?.needed.length) &&
+        highlighted &&
+        !data?.locations?.[id]?.[highlighted]?.length && (
+          <small className="campusHint">
+            Корпус для занятий по этой программе уточните в вузе.
+          </small>
+        )}
       <div className="tags">
         {group.map((x) => (
           <div key={x.id}>
-            <small>{x.address}</small>
+            <small>
+              <MapPin />
+              {x.address}
+            </small>
+            {!Object.values(x.conditions).some(Boolean) && (
+              <small>Нет подтверждённых условий</small>
+            )}
             {data?.features
               .filter((f) => x.conditions[f])
               .map((f) => (

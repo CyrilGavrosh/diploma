@@ -33,6 +33,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assign_admin(users["admin"])
     users["moderator"].user_permissions.add(Permission.objects.get(
         content_type__app_label="catalog",codename="change_proposal"))
+    from catalog.models import Admission, Program, StudyMode
+    course = Program.objects.get(pk=1)
+    Admission.objects.create(program=course, year=2026, profiles="Аналитика",
+                             mode=StudyMode.objects.create(name="Дневная"), requirements="Математика")
+    Admission.objects.create(program=course, year=2026, profiles="Программирование",
+                             mode=StudyMode.objects.create(name="Заочная"), requirements="Математика")
     school = Institution.objects.first()
     Membership.objects.create(user=users["office"],institution=school,active=True)
     Proposal.objects.create(author=users["office"],institution=school,status="submitted",

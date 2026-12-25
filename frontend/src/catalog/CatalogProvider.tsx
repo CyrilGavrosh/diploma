@@ -1,3 +1,4 @@
+import { match } from "./match";
 import { focusTarget } from "../ui/focus";
 import { useRef } from "react";
 import { useAccount } from "../account/useAccount";
@@ -15,6 +16,8 @@ const toggle = <T,>(list: T[], x: T) =>
 function useCatalogState() {
   const [data, set] = useState<Catalog>(),
     [error, fail] = useState(false);
+  const [mode, setMode] = useState(""),
+    [sort, setSort] = useState("best");
   const [kind, setKind] = useState("");
   const [compare, setCompare] = useState<number[]>([]);
   const [q, query] = useState(""),
@@ -116,41 +119,76 @@ function useCatalogState() {
       .then(set)
       .catch(() => fail(true));
   }, [revision]);
-  const rows = useMemo(
+  const [includeDemo, setIncludeDemo] = useState(false);
+  const isExample = (b: Building) =>
+    ["Альфа", "Бета", "Гамма"].includes(b.name) &&
+    b.address.startsWith("ул. Учебная, ");
+  const mixed =
+    !!data?.items.some(isExample) && data.items.some((b) => !isExample(b));
+  const available = useMemo(
     () =>
       data?.items.filter(
-        (b) =>
-          (!saved || favs.includes(b.institution)) &&
-          (!kind || kind === b.kind) &&
-          (!city || city === b.city) &&
-          (!spec || b.specialties.includes(spec)) &&
-          features.every((x) => b.conditions[x] === true) &&
-          [
-            b.kind,
-            b.fullName,
-            b.name,
-            b.city,
-            b.address,
-            ...b.specialties,
-            ...Object.values(data.profiles?.[b.institution] || {}).flat(),
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(q.trim().toLowerCase()),
+        (b) => !mixed || includeDemo || saved || !isExample(b),
       ) || [],
-    [data, kind, saved, favs, q, city, spec, features],
+    [data, mixed, includeDemo, saved],
   );
+  const matches = useMemo(() => {
+    const results = new Map<number, NonNullable<ReturnType<typeof match>>>();
+    if (data)
+      for (const b of available) {
+        if (
+          (saved && !favs.includes(b.institution)) ||
+          (kind && kind !== b.kind) ||
+          (city && city !== b.city)
+        )
+          continue;
+        const result = match(b, data, q, spec, mode);
+        if (result) results.set(b.id, result);
+      }
+    return results;
+  }, [available, data, kind, saved, favs, q, city, spec, mode]);
+  const candidates = useMemo(
+    () => data?.items.filter((b) => matches.has(b.id)) || [],
+    [data, matches],
+  );
+  const rows = useMemo(
+    () =>
+      candidates.filter((b) => features.every((f) => b.conditions[f] === true)),
+    [candidates, features],
+  );
+  const alternatives = features
+    .map((feature) => ({
+      feature,
+      count: new Set(
+        candidates
+          .filter((b) =>
+            features.every((f) => f === feature || b.conditions[f] === true),
+          )
+          .map((b) => b.institution),
+      ).size,
+    }))
+    .filter((x) => x.count > 0);
   const groups = useMemo(() => {
     const grouped = new Map<number, Building[]>();
     for (const b of rows) {
       if (!grouped.has(b.institution)) grouped.set(b.institution, []);
       grouped.get(b.institution)!.push(b);
     }
-    return [...grouped.values()].sort(
-      (a, b) => Number(!!b[0].website) - Number(!!a[0].website),
-    );
-  }, [rows]);
+    const score = (b: Building) => matches.get(b.id)?.score || 0;
+    const access = (b: Building) =>
+      Object.values(b.conditions).filter((x) => x === true).length;
+    for (const group of grouped.values())
+      group.sort((a, b) => score(b) - score(a) || access(b) - access(a));
+    return [...grouped.values()].sort(([a], [b]) => {
+      const alpha = a.name.localeCompare(b.name, "ru");
+      if (sort === "alpha") return alpha;
+      if (sort === "programs")
+        return b.specialties.length - a.specialties.length || alpha;
+      return score(b) - score(a) || alpha;
+    });
+  }, [rows, matches, sort]);
   const reset = () => {
+    setMode("");
     setKind("");
     query("");
     choose("");
@@ -165,7 +203,13 @@ function useCatalogState() {
     nav(false);
     requestAnimationFrame(() =>
       focusTarget(
-        document.querySelector(id === "results" ? "#results h2" : "main h1"),
+        document.querySelector(
+          id === "results"
+            ? "#results h2"
+            : id === "guide"
+              ? "#guide h2"
+              : "main h1",
+        ),
       ),
     );
   };
@@ -177,6 +221,16 @@ function useCatalogState() {
   );
 
   return {
+    available,
+    mixed,
+    includeDemo,
+    setIncludeDemo,
+    matches,
+    alternatives,
+    mode,
+    setMode,
+    sort,
+    setSort,
     kind,
     setKind,
     compare,

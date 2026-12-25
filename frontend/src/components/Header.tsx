@@ -11,6 +11,7 @@ export default function Header() {
   const {
     canApply,
     user,
+    map,
     page,
     ask,
     cabinet,
@@ -75,33 +76,26 @@ export default function Header() {
             className={menu ? "visible" : ""}
           >
             <button
-              onClick={() => {
-                only(false);
-                reset();
-                showMap(false);
-                go("top");
-              }}
-            >
-              Главная
-            </button>
-            <button
+              aria-current={page === 0 && !saved && !map ? "page" : undefined}
               onClick={() => {
                 only(false);
                 showMap(false);
                 go("results");
               }}
             >
-              Учреждения
+              Каталог
             </button>
             <button
+              aria-current={page === 0 && !saved && map ? "page" : undefined}
               onClick={() => {
                 only(false);
                 showMap(true);
                 go("results");
               }}
             >
-              Карта
+              На карте
             </button>
+            <button onClick={() => go("guide")}>Как выбрать</button>
             <button
               onClick={() => {
                 open(-1);

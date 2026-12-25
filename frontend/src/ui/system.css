@@ -1,0 +1,689 @@
+/* Shared surfaces and controls */
+:root {
+  --accent: #5342d9;
+  --ink: #191932;
+  --muted: #585d75;
+  --canvas: #f8f9fd;
+  --line: #e1e3ef;
+  --stroke: #8589a0;
+  --soft: #f0effc;
+  --tint: #eceafe;
+  --raised: 0 6px 24px #23205208;
+  --floating: 0 14px 36px #27226213;
+  --radius: 20px;
+  --control: 12px;
+}
+body {
+  font-weight: 500;
+  text-rendering: optimizeLegibility;
+}
+.wrap {
+  width: min(90%, 1256px);
+}
+:is(
+  button,
+  .primary,
+  .inputShell,
+  .fields textarea,
+  .fields select,
+  .filters select
+) {
+  border-radius: var(--control);
+}
+button {
+  min-height: 40px;
+}
+:where(.fields, .filters) :is(input, textarea, select)::placeholder,
+.hero form input::placeholder {
+  color: var(--muted);
+}
+:is(
+  .panel,
+  .dashboard aside,
+  .feedback,
+  .authGrid,
+  .authCard,
+  .officeForm,
+  .entry,
+  .adminTools,
+  .modRow,
+  .empty,
+  .school,
+  .displayPanel,
+  dialog,
+  .profileHero,
+  .programList,
+  .reviewFeed article
+) {
+  border-radius: var(--radius);
+  box-shadow: var(--raised);
+}
+.dashboard .panel,
+.dashboard aside,
+.profile .profileHero,
+.school,
+.empty,
+.programList,
+dialog {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+.dashboard aside button,
+.bar nav button {
+  color: var(--muted);
+  font-weight: 700;
+}
+.dashboard aside button[aria-pressed="true"],
+.bar nav button[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.dashboard aside button[aria-pressed="true"] {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.dashboard .panel {
+  padding: clamp(16px, 2.4vw, 36px);
+}
+:root[data-theme="standard"] :is(.welcome, .authGrid aside) {
+  background: linear-gradient(116deg, #f0eeff, #e3e3ff);
+}
+:is(.fields, .filters, .panel) :is(textarea, select, .inputShell) {
+  background: var(--surface);
+  color: var(--ink);
+}
+:is(.fields, .panel) :is(label, legend) {
+  font-weight: 700;
+}
+dialog::backdrop {
+  background: #12133666;
+  backdrop-filter: blur(4px);
+}
+:root
+  :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  scroll-margin: 20px;
+}
+:root :is(button, a, summary) {
+  touch-action: manipulation;
+}
+:root[data-theme="standard"] .primary:hover {
+  background: #3e2dbc;
+  color: white;
+}
+header {
+  margin-bottom: 26px;
+}
+.bar {
+  min-height: 78px;
+  gap: 18px;
+}
+.bar nav {
+  gap: 3px;
+}
+.bar nav button {
+  font-size: 0.92rem;
+  padding: 10px 15px;
+}
+.bar .brand {
+  gap: 10px;
+  letter-spacing: -0.055em;
+}
+.brand i {
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+}
+.brand i svg {
+  width: 27px;
+}
+.bar .actions {
+  gap: 10px;
+}
+.bar .actions button {
+  min-height: 44px;
+}
+.bar .actions .saved,
+.bar .actions .displayTrigger {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.bar .actions .saved[aria-pressed="true"],
+.bar .actions .displayTrigger:hover,
+.bar .actions .saved:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.bar .actions .accountLink {
+  padding-inline: 19px;
+}
+.hero {
+  padding: 0 4% 30px;
+  background: #eeedff;
+  border-radius: 28px;
+  isolation: isolate;
+}
+.hero .art {
+  inset: 0 0 94px 38%;
+  width: auto;
+  background: url("../assets/students.jpg") right top/contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 20%);
+  z-index: -1;
+}
+.hero .intro {
+  padding: clamp(38px, 4vw, 60px) 0 32px;
+  width: 48%;
+}
+.hero h1 {
+  font-size: clamp(3rem, 4.65vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+.hero .intro p {
+  max-width: 435px;
+  font-weight: 550;
+  line-height: 1.55;
+  font-size: 1.055rem;
+  margin: 18px 0 0;
+  color: var(--foreground, #494966);
+}
+.hero form {
+  box-shadow: var(--floating);
+  padding: 10px;
+  border-radius: 18px;
+  gap: 10px;
+}
+.hero form label {
+  background: var(--surface);
+  border: 1px solid transparent;
+  padding: 0 16px;
+}
+.hero form label:first-child {
+  border-right: 1px solid var(--line);
+  border-radius: 10px 0 0 10px;
+}
+.hero form label:nth-child(2) {
+  flex: 0.86;
+}
+.hero form label svg {
+  color: var(--muted);
+}
+.hero form button {
+  min-height: 52px;
+  padding: 12px 20px;
+}
+.hero form button[aria-expanded] {
+  border: 1px solid var(--line);
+}
+.hero form .primary {
+  padding-inline: clamp(26px, 3.8vw, 60px);
+}
+.filterGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 16px;
+}
+.filterGrid label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.filters :is(fieldset p, .myNeeds) {
+  color: var(--muted);
+  font-size: 0.93rem;
+  margin-bottom: 16px;
+}
+.filters .myNeeds {
+  justify-self: start;
+  margin: 0;
+  color: var(--accent);
+  background: var(--soft);
+}
+.filters .choices label {
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+.filters .filterHeader h2 {
+  font-size: 1.45rem;
+}
+#results {
+  padding: 36px 0 52px;
+}
+#results .heading {
+  margin-bottom: 18px;
+}
+.heading h2 {
+  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  line-height: 1.24;
+}
+.heading h2 small {
+  vertical-align: middle;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background: var(--soft);
+  padding: 5px 10px;
+}
+.tabs {
+  background: var(--soft);
+  border: none;
+  padding: 4px;
+}
+.tabs button {
+  font-size: 0.9rem;
+  min-height: 38px;
+  gap: 8px;
+  padding: 8px 18px;
+}
+.tabs svg {
+  width: 18px;
+}
+.quick {
+  margin-bottom: 22px;
+  gap: 9px;
+}
+.quick button {
+  padding: 9px 14px;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: left;
+}
+.quick .chip,
+.quick button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.quick .adjust {
+  border-radius: 12px;
+}
+.quick .resetAll {
+  background: none;
+  border: none;
+  color: var(--accent);
+}
+.quick .sort {
+  margin-left: auto;
+  color: var(--muted);
+  gap: 8px;
+  font-size: 0.91rem;
+  min-width: 0;
+}
+.sort select {
+  cursor: pointer;
+  min-height: 42px;
+  appearance: auto;
+  color: var(--ink);
+  min-width: 0;
+}
+.sort option,
+.hero option {
+  background: var(--surface);
+  color: var(--ink);
+}
+.cards {
+  gap: 22px;
+}
+.cards:has(.school:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.school .cover {
+  margin-bottom: 18px;
+  padding: 16px;
+}
+.cards .school .cover:has(.campus) {
+  aspect-ratio: 2.55;
+}
+.school .cover .heart {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: var(--raised);
+}
+.school .location {
+  font-size: 0.86rem;
+}
+.school .credit {
+  order: 10;
+  font-size: 0.75rem;
+  margin: 0 0 15px;
+}
+.school .schoolType {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.school h3 button {
+  font-size: 1.48rem;
+  min-height: 38px;
+}
+.officialName {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.school p {
+  color: var(--ink);
+  font-weight: 650;
+  margin: 17px 0;
+}
+.school .tags div {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  gap: 8px;
+}
+.school .tags small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.school .tags span {
+  border-radius: 8px;
+}
+.matchNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.87rem;
+  color: var(--positive, #036747);
+  margin-bottom: 10px;
+}
+.exampleSwitch {
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+  margin-top: 22px;
+  width: fit-content;
+}
+.empty p {
+  color: var(--muted);
+  margin: 10px auto 16px;
+  max-width: 52ch;
+}
+.empty button {
+  margin: 8px auto;
+  white-space: normal;
+}
+.guide {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: clamp(18px, 3vw, 40px);
+}
+.guide > div {
+  gap: 20px;
+}
+.guide > div > section {
+  background: var(--canvas);
+  padding: 20px;
+  border-radius: 16px;
+}
+@media (min-width: 901px) and (max-width: 1130px) {
+  .bar nav button {
+    padding: 9px;
+    font-size: 0.86rem;
+  }
+  .bar .saved span {
+    display: none;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .hero .art {
+    left: 36%;
+    background-size: contain;
+    background-position: right bottom;
+  }
+}
+@media (max-width: 900px) {
+  .hero .intro {
+    width: 58%;
+  }
+  .hero .art {
+    left: 43%;
+    bottom: 160px;
+    background-size: contain;
+    background-position: right bottom;
+  }
+  .hero form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .filterGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar nav.visible {
+    box-shadow: var(--floating);
+    max-height: 70dvh;
+    overflow: auto;
+  }
+  .bar nav button {
+    justify-content: start;
+  }
+  .quick .sort {
+    margin-left: 0;
+  }
+}
+@media (max-width: 700px) {
+  .wrap {
+    width: 93%;
+  }
+  header {
+    margin-bottom: 14px;
+  }
+  .bar {
+    min-height: 68px;
+    gap: 4px;
+  }
+  .bar .actions {
+    gap: 4px;
+  }
+  .bar .actions button,
+  .bar .actions .accountLink {
+    padding: 9px;
+    min-width: 38px;
+    min-height: 40px;
+  }
+  .brand i {
+    width: 36px;
+    height: 36px;
+  }
+  .bar .brand {
+    gap: 6px;
+  }
+  .hero {
+    border-radius: 20px;
+    padding: 24px 12px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero .intro {
+    order: -1;
+    width: 100%;
+    padding: 0 8px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  .hero .intro p {
+    font-size: 0.94rem;
+    margin-top: 12px;
+  }
+  .hero .art {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 2.15;
+    margin: 0 -12px -4px;
+    mask-image: none;
+    background-size: cover;
+    background-position: center;
+  }
+  .hero form {
+    gap: 8px;
+    padding: 9px;
+    border-radius: 14px;
+  }
+  .hero form label,
+  .hero form label:first-child {
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .hero form button,
+  .hero form .primary {
+    padding: 10px 4px;
+    gap: 5px;
+    font-size: 0.88rem;
+    min-height: 46px;
+  }
+  .hero form input {
+    font-size: 0.91rem;
+  }
+  .hero form label:first-child {
+    grid-column: span 2;
+  }
+  .cards:has(.school:nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cards .school .cover:has(.campus) {
+    aspect-ratio: 1.95;
+  }
+  .quick button {
+    font-size: 0.82rem;
+    padding: 8px 11px;
+  }
+  .quick {
+    gap: 7px;
+  }
+  #results {
+    padding-top: 24px;
+  }
+  .quick .sort {
+    margin-right: auto;
+  }
+  .guide > div {
+    grid-template-columns: 1fr;
+  }
+}
+:root[data-large] .hero .intro {
+  width: 100%;
+  padding: 22px 0;
+}
+:root[data-large] .hero .intro p {
+  max-width: 62ch;
+}
+:root[data-large] .filterGrid,
+:root[data-large] .cards:has(.school:nth-child(2):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-large] .hero form button {
+  padding-inline: 8px;
+}
+@media (forced-colors: active) {
+  button[aria-pressed="true"],
+  button[aria-current] {
+    outline: 2px solid Highlight;
+  }
+  button {
+    border: 1px solid ButtonText;
+  }
+}
+
+.filterHeader {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filterHeader h2 {
+  margin-right: auto;
+}
+.campusHint {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.hero form label:nth-child(2) {
+  min-width: min(100%, 184px);
+}
+@media (min-width: 701px) and (max-width: 1130px) {
+  .hero .art {
+    mask-image:
+      linear-gradient(to right, transparent, #000 22%),
+      linear-gradient(to bottom, transparent, #000 18%);
+    mask-composite: intersect;
+  }
+  .hero form label {
+    padding-inline: 10px;
+  }
+  .hero form button,
+  .hero form .primary {
+    padding-inline: 14px;
+  }
+}
+@media (min-width: 1131px) {
+  .hero .art {
+    background-size: cover;
+    background-position: right 32%;
+    mask-image:
+      linear-gradient(to right, transparent, #000 20%),
+      linear-gradient(to bottom, #000 85%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 700px) {
+  .hero .art {
+    mask-image: linear-gradient(to bottom, transparent, #000 12%);
+  }
+}
+:root[data-large] .quick button,
+:root[data-large] .sort {
+  max-width: 100%;
+  min-width: 0;
+}
+:root[data-large] .sort select {
+  max-width: 100%;
+}
+:root[data-large] .filterHeader button {
+  white-space: normal;
+}
+@media (min-width: 901px) {
+  :root[data-theme="standard"]:not([data-large]) .authGrid aside {
+    background: #eeedff url("../assets/students.jpg") right bottom/125% auto
+      no-repeat;
+    padding-bottom: clamp(240px, 30vw, 345px);
+  }
+  :root[data-theme="standard"]:not([data-large]) .welcome {
+    background:
+      linear-gradient(90deg, #efeeff 52%, transparent 73%),
+      url("../assets/students.jpg") right 42% / auto 115% no-repeat,
+      #efeeff;
+  }
+}
+:root[data-theme="standard"] .adminMetrics button:nth-child(3n + 2) {
+  background: #e8f7f3;
+}
+:root[data-theme="standard"] .adminMetrics button:nth-child(3n) {
+  background: #fff3dc;
+}
+.dashboard .officeTitle,
+.dashboard .panel > h2:first-child {
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.dashboard aside button:not([aria-pressed="true"]):enabled:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+.dashboard .panel .entry {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+@media (min-width: 901px) and (min-height: 820px) {
+  :root:not([data-large]) .dashboard aside {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+}
